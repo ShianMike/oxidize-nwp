@@ -397,11 +397,17 @@ async fn grib_sources(
 
 async fn run(cli: Cli) -> Result<()> {
     use Command::*;
+    use DeliveryCommand::*;
+    use DiscoveryCommand::*;
+    use GuidanceCommand::*;
+    use LocalCommand::*;
+    use RemoteCommand::*;
+    use ServicesCommand::*;
     let json = cli.json;
     let http = || Client::new(cli.jobs).map(|c| c.retries(cli.retries));
     match cli.command {
-        Geosphere(args) => return austria::execute(http()?, args, json).await,
-        Archive {
+        Services(Geosphere(args)) => return austria::execute(http()?, args, json).await,
+        Discovery(Archive {
             target,
             message,
             lat,
@@ -410,7 +416,7 @@ async fn run(cli: Cli) -> Result<()> {
             limit,
             output,
             max_bytes,
-        } => {
+        }) => {
             let client = http()?;
             let q = target.resolve(&client, false).await?;
             let src = &target.sources(&q)?[0];
@@ -483,7 +489,7 @@ async fn run(cli: Cli) -> Result<()> {
                 }
             }
         }
-        Zarr {
+        Discovery(Zarr {
             store,
             runs,
             field,
@@ -496,7 +502,7 @@ async fn run(cli: Cli) -> Result<()> {
             member,
             select,
             max_bytes,
-        } => {
+        }) => {
             let client = http()?;
             let store = store.unwrap_or_default();
             if runs {
@@ -645,16 +651,16 @@ async fn run(cli: Cli) -> Result<()> {
                 t.chunks
             );
         }
-        Serve { port, max_requests } => {
+        Discovery(Serve { port, max_requests }) => {
             service::serve(http()?, port, max_requests, cli.jobs).await?
         }
-        Monitor {
+        Delivery(Monitor {
             target,
             all_products,
             expect,
             max_age,
-        } => operations::monitor(http()?, target, all_products, expect, max_age, json).await?,
-        Watch {
+        }) => operations::monitor(http()?, target, all_products, expect, max_age, json).await?,
+        Delivery(Watch {
             target,
             pattern,
             whole: _,
@@ -663,7 +669,7 @@ async fn run(cli: Cli) -> Result<()> {
             polls,
             max_bytes,
             max_total,
-        } => {
+        }) => {
             let watch = operations::Watch {
                 target,
                 directory,
@@ -675,7 +681,7 @@ async fn run(cli: Cli) -> Result<()> {
             };
             watch.run(http()?, json).await?;
         }
-        Snow4 {
+        Guidance(Snow4 {
             product,
             run,
             valid,
@@ -683,7 +689,7 @@ async fn run(cli: Cli) -> Result<()> {
             lon,
             points,
             max_bytes,
-        } => {
+        }) => {
             let locations: Vec<grid::Location> = match (lat, lon, points) {
                 (Some(latitude), Some(longitude), None) => vec![grid::Location {
                     id: "point".into(),
@@ -728,14 +734,14 @@ async fn run(cli: Cli) -> Result<()> {
                 }
             }
         }
-        Stations {
+        Guidance(Stations {
             road,
             search,
             lat,
             lon,
             limit,
             max_bytes,
-        } => {
+        }) => {
             let report = http()?
                 .find_stations(
                     search.as_deref().unwrap_or_default(),
@@ -769,7 +775,7 @@ async fn run(cli: Cli) -> Result<()> {
                 report.bytes
             );
         }
-        Mos {
+        Guidance(Mos {
             model,
             station,
             icao,
@@ -782,7 +788,7 @@ async fn run(cli: Cli) -> Result<()> {
             field,
             inventory,
             max_bytes,
-        } => {
+        }) => {
             let q = oxidize_nwp::mos::Request {
                 station: station.as_deref().unwrap_or_default(),
                 icao: icao.as_deref(),
@@ -860,7 +866,7 @@ async fn run(cli: Cli) -> Result<()> {
                 }
             }
         }
-        Bufkit {
+        Guidance(Bufkit {
             file,
             model,
             station,
@@ -871,7 +877,7 @@ async fn run(cli: Cli) -> Result<()> {
             inventory,
             analysis,
             max_bytes,
-        } => {
+        }) => {
             use oxidize_nwp::bufkit::{Data, Selection, StationFile};
             let local = file.map(|p| StationFile::open(p, max_bytes)).transpose()?;
             let remote = || -> Result<_> {
@@ -998,13 +1004,13 @@ async fn run(cli: Cli) -> Result<()> {
                 }
             }
         }
-        Nexrad {
+        Guidance(Nexrad {
             station,
             at,
             within,
             output,
             max_bytes,
-        } => {
+        }) => {
             let c = http()?;
             let volume = c
                 .nexrad(&station, at.unwrap_or_else(chrono::Utc::now), within)
@@ -1036,12 +1042,12 @@ async fn run(cli: Cli) -> Result<()> {
                 print_saved(&saved)?;
             }
         }
-        Discover {
+        Discovery(Discover {
             provider,
             prefix,
             contains,
             token,
-        } => {
+        }) => {
             let mut listing = http()?
                 .discover(&provider, &prefix, token.as_deref())
                 .await?;
@@ -1062,7 +1068,7 @@ async fn run(cli: Cli) -> Result<()> {
                 eprintln!("Next page  --token {next}");
             }
         }
-        History {
+        Discovery(History {
             collection,
             variable,
             start,
@@ -1072,7 +1078,7 @@ async fn run(cli: Cli) -> Result<()> {
             row,
             column,
             max_bytes,
-        } => {
+        }) => {
             let client = http()?;
             let Some(id) = collection else {
                 let ids = client.om_archives().await?;
@@ -1164,7 +1170,7 @@ async fn run(cli: Cli) -> Result<()> {
                 );
             }
         }
-        Compare {
+        Discovery(Compare {
             models,
             run,
             variable,
@@ -1174,7 +1180,7 @@ async fn run(cli: Cli) -> Result<()> {
             above,
             limit,
             max_bytes,
-        } => {
+        }) => {
             let specs = forecasts(&models, run, min_models)?;
             ensure!(above.is_none_or(f32::is_finite), "threshold must be finite");
             ensure!(limit != Some(0), "output limit must be positive");
@@ -1296,7 +1302,7 @@ async fn run(cli: Cli) -> Result<()> {
                 );
             }
         }
-        OmRead {
+        Discovery(OmRead {
             input,
             variable,
             run,
@@ -1309,7 +1315,7 @@ async fn run(cli: Cli) -> Result<()> {
             member,
             steps,
             max_bytes,
-        } => {
+        }) => {
             let cell = match (lat.zip(lon), row.zip(column)) {
                 (Some((lat, lon)), None) => om::Cell::Point { lat, lon },
                 (None, Some((row, column))) => om::Cell::Index { row, column },
@@ -1419,7 +1425,7 @@ async fn run(cli: Cli) -> Result<()> {
                 );
             }
         }
-        Om {
+        Discovery(Om {
             model,
             run,
             spatial,
@@ -1429,7 +1435,7 @@ async fn run(cli: Cli) -> Result<()> {
             output,
             max_bytes,
             overwrite,
-        } => {
+        }) => {
             let client = http()?;
             let layout = if spatial || hour.is_some() || valid.is_some() {
                 Layout::Spatial
@@ -1492,7 +1498,7 @@ async fn run(cli: Cli) -> Result<()> {
                 line!("{}", source.url);
             }
         }
-        Models {
+        Discovery(Models {
             search,
             bufkit,
             mos,
@@ -1500,7 +1506,7 @@ async fn run(cli: Cli) -> Result<()> {
             all,
             lat,
             lon,
-        } => {
+        }) => {
             let term = search.unwrap_or_default().to_lowercase();
             if bufkit || mos {
                 let models = if mos {
@@ -1660,7 +1666,7 @@ async fn run(cli: Cli) -> Result<()> {
                 );
             }
         }
-        Show { model: id } => {
+        Discovery(Show { model: id }) => {
             let m = model(&id)?;
             if json {
                 let mut data = serde_json::to_value(m)?;
@@ -1724,7 +1730,7 @@ async fn run(cli: Cli) -> Result<()> {
             }
             line!("{}", m.docs);
         }
-        Urls(t) => {
+        Discovery(Urls(t)) => {
             ensure!(
                 t.dated(),
                 "provide --run or --valid to resolve offline, or use 'latest'"
@@ -1746,7 +1752,7 @@ async fn run(cli: Cli) -> Result<()> {
                 }
             }
         }
-        Latest { target: t, indexed } => {
+        Discovery(Latest { target: t, indexed }) => {
             ensure!(
                 t.valid.is_none(),
                 "latest uses an upper bound, supply --run"
@@ -1768,7 +1774,7 @@ async fn run(cli: Cli) -> Result<()> {
             );
             line!("{}  {}", a.source.name, a.source.url);
         }
-        Probe(t) => {
+        Delivery(Probe(t)) => {
             let c = http()?;
             let q = t.resolve(&c, false).await?;
             let sources = t.sources(&q)?;
@@ -1803,7 +1809,7 @@ async fn run(cli: Cli) -> Result<()> {
             }
             ensure!(found, "no available mirrors");
         }
-        Inventory { target: t, pattern } => {
+        Delivery(Inventory { target: t, pattern }) => {
             let c = http()?;
             let q = t.resolve(&c, true).await?;
             let (s, inv) = c.inventory(&t.sources(&q)?).await?;
@@ -1815,7 +1821,7 @@ async fn run(cli: Cli) -> Result<()> {
                 line!("{}", field.description);
             }
         }
-        Plan { target: t, pattern } => {
+        Delivery(Plan { target: t, pattern }) => {
             let c = http()?;
             let q = t.resolve(&c, true).await?;
             let (s, inv) = c.inventory(&t.sources(&q)?).await?;
@@ -1836,11 +1842,11 @@ async fn run(cli: Cli) -> Result<()> {
                 line!("{}", r.header());
             }
         }
-        Fetch {
+        Delivery(Fetch {
             target: t,
             options: o,
             output,
-        } => {
+        }) => {
             ensure!(
                 !o.offline || t.dated(),
                 "supply --run or --valid for offline access"
@@ -1858,7 +1864,7 @@ async fn run(cli: Cli) -> Result<()> {
             }
             print_saved(&saved)?;
         }
-        Get {
+        Delivery(Get {
             url,
             run,
             hour,
@@ -1866,7 +1872,7 @@ async fn run(cli: Cli) -> Result<()> {
             index,
             format,
             options: o,
-        } => {
+        }) => {
             let mut s = Source::new("direct", url).format(format.into());
             s.index = index;
             if let Some(run) = run {
@@ -1885,7 +1891,7 @@ async fn run(cli: Cli) -> Result<()> {
             }
             print_saved(&saved)?;
         }
-        Batch {
+        Delivery(Batch {
             target: t,
             options: o,
             hours,
@@ -1894,7 +1900,7 @@ async fn run(cli: Cli) -> Result<()> {
             max_total_bytes,
             dry_run,
             directory,
-        } => {
+        }) => {
             ensure!(
                 !o.offline || t.dated() || runs.is_some(),
                 "supply --run, --runs or --valid for offline access"
@@ -1977,7 +1983,7 @@ async fn run(cli: Cli) -> Result<()> {
             }
             ensure!(failures == 0, "{failures} forecast requests failed");
         }
-        Grib {
+        Remote(Grib {
             target: t,
             pattern,
             message,
@@ -1990,7 +1996,7 @@ async fn run(cli: Cli) -> Result<()> {
             profile,
             analysis,
             max_bytes,
-        } => {
+        }) => {
             ensure!(
                 profile || !analysis.requested(),
                 "supply --profile for vertical analysis"
@@ -2076,7 +2082,7 @@ async fn run(cli: Cli) -> Result<()> {
                 print_fields(fields)?;
             }
         }
-        Ndfd {
+        Remote(Ndfd {
             product,
             variable,
             run,
@@ -2087,7 +2093,7 @@ async fn run(cli: Cli) -> Result<()> {
             lon,
             points,
             max_bytes,
-        } => {
+        }) => {
             let locations = if let Some(path) = points {
                 let sites: Vec<grid::Location> =
                     serde_json::from_reader(io::BufReader::new(std::fs::File::open(path)?))?;
@@ -2128,7 +2134,7 @@ async fn run(cli: Cli) -> Result<()> {
                 print_sites(report.fields)?;
             }
         }
-        Arl {
+        Remote(Arl {
             target: t,
             slot,
             time,
@@ -2140,7 +2146,7 @@ async fn run(cli: Cli) -> Result<()> {
             cell,
             verify_field,
             max_bytes,
-        } => {
+        }) => {
             use oxidize_nwp::arl::{self, Selection};
             let locations = if let Some(path) = points {
                 serde_json::from_reader(io::BufReader::new(std::fs::File::open(path)?))?
@@ -2236,13 +2242,13 @@ async fn run(cli: Cli) -> Result<()> {
                 report.transfer.requests
             );
         }
-        Grads {
+        Remote(Grads {
             target: t,
             field,
             z,
             lat,
             lon,
-        } => {
+        }) => {
             let client = http()?;
             let query = t.resolve(&client, false).await?;
             t.sources(&query)?;
@@ -2287,7 +2293,7 @@ async fn run(cli: Cli) -> Result<()> {
                 line!("Vertical coordinates  {:?}", report.levels);
             }
         }
-        Reanalysis {
+        Remote(Reanalysis {
             model,
             product,
             variable,
@@ -2299,7 +2305,7 @@ async fn run(cli: Cli) -> Result<()> {
             start,
             end,
             max_bytes,
-        } => {
+        }) => {
             let request = netcdf::Reanalysis {
                 model,
                 product,
@@ -2340,7 +2346,7 @@ async fn run(cli: Cli) -> Result<()> {
                 );
             }
         }
-        Nc {
+        Remote(Nc {
             target: mut t,
             field,
             select,
@@ -2349,7 +2355,7 @@ async fn run(cli: Cli) -> Result<()> {
             points,
             values,
             max_bytes,
-        } => {
+        }) => {
             let mut selection = field.map(|name| {
                 if let Ok(m) = model(&t.model)
                     && !Path::new(&t.model).is_file()
@@ -2429,7 +2435,7 @@ async fn run(cli: Cli) -> Result<()> {
             let report = client.netcdf(&src, selection.as_ref(), max_bytes).await?;
             print_netcdf(&report, json)?;
         }
-        Index { path, output } => {
+        Local(Index { path, output }) => {
             let inv = grid::local_inventory(path)?;
             if let Some(path) = output {
                 let parent = path
@@ -2454,7 +2460,7 @@ async fn run(cli: Cli) -> Result<()> {
                 }
             }
         }
-        Crop {
+        Local(Crop {
             target: t,
             index,
             bbox,
@@ -2464,7 +2470,7 @@ async fn run(cli: Cli) -> Result<()> {
             output,
             max_bytes,
             max_output_bytes,
-        } => {
+        }) => {
             let (report, transfer) = if Path::new(&t.model).is_file() {
                 t.plain_input()?;
                 ensure!(
@@ -2490,7 +2496,7 @@ async fn run(cli: Cli) -> Result<()> {
                 let client = http()?;
                 let sites = bbox.sites();
                 let sources =
-                    grib_sources(&client, t, index, pattern.is_some(), Some(&sites)).await?;
+                    grib_sources(&client, *t, index, pattern.is_some(), Some(&sites)).await?;
                 let remote = client.grib(&sources, selection, max_bytes).await?;
                 (
                     remote.crop(bbox, &fields, &output, max_output_bytes)?,
@@ -2515,12 +2521,12 @@ async fn run(cli: Cli) -> Result<()> {
                 output.display()
             );
         }
-        Subset {
+        Local(Subset {
             path,
             pattern,
             output,
             max_bytes,
-        } => {
+        }) => {
             let plan = grid::subset_local(path, &pattern, output, max_bytes)?;
             if json {
                 return json_out(&plan);
@@ -2531,7 +2537,7 @@ async fn run(cli: Cli) -> Result<()> {
                 plan.bytes.unwrap_or_default()
             );
         }
-        Inspect { path } => {
+        Local(Inspect { path }) => {
             if netcdf::is_netcdf(&path)? {
                 return print_netcdf(&netcdf::read(path, None)?, json);
             }
@@ -2541,12 +2547,12 @@ async fn run(cli: Cli) -> Result<()> {
             }
             print_fields(fields)?;
         }
-        Export {
+        Local(Export {
             path,
             bbox,
             fields,
             output,
-        } => {
+        }) => {
             ensure!(!output.try_exists()?, "choose a new output path");
             let parent = output
                 .parent()
@@ -2617,7 +2623,7 @@ async fn run(cli: Cli) -> Result<()> {
             }
             line!("Saved  {}  {rows} rows", output.display());
         }
-        Stats { path } => {
+        Local(Stats { path }) => {
             let rows = grid::stats(path)?;
             if json {
                 return json_out(&rows);
@@ -2636,20 +2642,20 @@ async fn run(cli: Cli) -> Result<()> {
                 );
             }
         }
-        Profile {
+        Local(Profile {
             path,
             lat,
             lon,
             analysis,
-        } => {
+        }) => {
             let p = grid::profile(path, lat, lon)?;
             print_profile(p, analysis, json, None, None)?;
         }
-        Sample {
+        Local(Sample {
             path,
             points: Some(file),
             ..
-        } => {
+        }) => {
             let locations: Vec<grid::Location> =
                 serde_json::from_reader(std::io::BufReader::new(std::fs::File::open(file)?))?;
             let fields = grid::sample_many(path, &locations)?;
@@ -2658,12 +2664,12 @@ async fn run(cli: Cli) -> Result<()> {
             }
             print_sites(fields)?;
         }
-        Sample {
+        Local(Sample {
             path,
             lat: Some(lat),
             lon: Some(lon),
             ..
-        } => {
+        }) => {
             let rows = grid::sample(path, lat, lon)?;
             if json {
                 return json_out(&rows);
@@ -2683,8 +2689,8 @@ async fn run(cli: Cli) -> Result<()> {
                 );
             }
         }
-        Sample { .. } => anyhow::bail!("supply --lat and --lon, or --points"),
-        Verify { path } => {
+        Local(Sample { .. }) => anyhow::bail!("supply --lat and --lon, or --points"),
+        Local(Verify { path }) => {
             let r = verify(&path)?;
             if json {
                 return json_out(&r);
@@ -2696,18 +2702,18 @@ async fn run(cli: Cli) -> Result<()> {
                 r.blake3
             );
         }
-        Unpack {
+        Local(Unpack {
             path,
             output,
             max_bytes,
-        } => {
+        }) => {
             let n = unpack(&path, &output, max_bytes)?;
             if json {
                 return json_out(&json!({"bytes":n,"path":output}));
             }
             line!("Saved {}  {n} bytes", output.display());
         }
-        Point {
+        Services(Point {
             lat,
             lon,
             api,
@@ -2718,7 +2724,7 @@ async fn run(cli: Cli) -> Result<()> {
             run,
             summary,
             above,
-        } => {
+        }) => {
             if hourly.is_empty() {
                 hourly.push(
                     match api {
@@ -2846,12 +2852,12 @@ mod tests {
     #[tokio::test]
     async fn batch_groups_multi_hour_files() {
         for (id, groups) in [("arome", 2), ("msm", 1), ("gfs", 4)] {
-            let Command::Batch {
+            let Command::Delivery(DeliveryCommand::Batch {
                 target,
                 hours,
                 directory,
                 ..
-            } = Cli::parse_from([
+            }) = Cli::parse_from([
                 "oxinwp",
                 "batch",
                 id,

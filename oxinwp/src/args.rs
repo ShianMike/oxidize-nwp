@@ -26,8 +26,27 @@ pub struct Cli {
     #[command(subcommand)]
     pub command: Command,
 }
+
+// Keep the generated clap builders in separate stack frames. Flattening
+// preserves the top-level command names and their help order.
 #[derive(Subcommand)]
 pub enum Command {
+    #[command(flatten)]
+    Guidance(GuidanceCommand),
+    #[command(flatten)]
+    Discovery(DiscoveryCommand),
+    #[command(flatten)]
+    Delivery(DeliveryCommand),
+    #[command(flatten)]
+    Remote(RemoteCommand),
+    #[command(flatten)]
+    Local(LocalCommand),
+    #[command(flatten)]
+    Services(ServicesCommand),
+}
+
+#[derive(Subcommand)]
+pub enum GuidanceCommand {
     /// Sample one or six DWD SNOW4 grids in memory
     Snow4 {
         #[arg(short, long, default_value = "obdn")]
@@ -150,6 +169,10 @@ pub enum Command {
         #[arg(long, default_value_t = 67_108_864)]
         max_bytes: u64,
     },
+}
+
+#[derive(Subcommand)]
+pub enum DiscoveryCommand {
     /// Browse live catalogs, e.g. discover nomads or discover nexrad 2025/01/01/KTLX/
     Discover {
         /// hungaromet, arso, nomads, mtarchive, cpc, godae, gdex, arl, ready, msc, cptec, dmi, dwd, dwd-rea, italy, jma, gmao, psl, ecmwf, mf, ukmo, chmi, metie, hirlam, hirlam-pl, silam, galicia, socib, metno, nci, nssl, ncei, ncei-store, cfs, nam, hrrrzarr, bom, smn, eagle, nosofs, aiwp, ndfd, om, weatherbench, wis2, gfs, gefs, hrrr, rrfs, rrfs-retro, hafs, nexrad, mrms, s3://BUCKET
@@ -383,6 +406,10 @@ pub enum Command {
         #[arg(long, default_value_t = 0)]
         max_requests: u64,
     },
+}
+
+#[derive(Subcommand)]
+pub enum DeliveryCommand {
     /// Check availability and remote file size on each mirror
     Probe(Target),
     /// Check product availability, freshness and expected inventory fields
@@ -491,6 +518,10 @@ pub enum Command {
         #[command(flatten)]
         options: SaveOptions,
     },
+}
+
+#[derive(Subcommand)]
+pub enum RemoteCommand {
     /// Read a GRIB selection in memory from a model or HTTP URL. Omit coordinates for metadata
     Grib {
         #[command(flatten)]
@@ -683,6 +714,10 @@ pub enum Command {
         #[arg(long, default_value_t = 67_108_864)]
         max_bytes: u64,
     },
+}
+
+#[derive(Subcommand)]
+pub enum LocalCommand {
     /// Print metadata for a local GRIB or NetCDF file
     Inspect { path: PathBuf },
     /// Generate a text inventory for a local GRIB file without decoding the data
@@ -695,7 +730,7 @@ pub enum Command {
     /// Write a smaller GRIB2 grid from a local file or selected remote messages
     Crop {
         #[command(flatten)]
-        target: Target,
+        target: Box<Target>,
         /// Inclusive west,south,east,north in degrees. West > east crosses the date line
         #[arg(long,allow_hyphen_values=true,value_parser=parse_bounds)]
         bbox: oxidize_nwp::grid::Bounds,
@@ -775,6 +810,10 @@ pub enum Command {
         #[arg(long, default_value_t = 2_000_000_000)]
         max_bytes: u64,
     },
+}
+
+#[derive(Subcommand)]
+pub enum ServicesCommand {
     /// Browse GeoSphere Austria forecasts and archives, or sample one or more sites
     Geosphere(crate::austria::Args),
     /// Compare time series via Open-Meteo (free API for non-commercial use)

@@ -223,19 +223,19 @@ impl Schedule {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Cli, Command};
+    use crate::{Cli, Command, DeliveryCommand};
     use clap::Parser;
 
     async fn plan(args: &[&str]) -> Result<Vec<BatchFile>> {
         let cli = Cli::try_parse_from(["oxinwp", "batch"].into_iter().chain(args.iter().copied()))?;
-        let Command::Batch {
+        let Command::Delivery(DeliveryCommand::Batch {
             target,
             runs,
             members,
             hours,
             directory,
             ..
-        } = cli.command
+        }) = cli.command
         else {
             unreachable!()
         };
