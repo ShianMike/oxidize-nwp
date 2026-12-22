@@ -1,0 +1,7 @@
+[
+  { "id": "Manila", "latitude": 14.60, "longitude": 120.98 },
+  { "id": "Cebu", "latitude": 10.32, "longitude": 123.89 },
+  { "id": "Davao", "latitude": 7.07, "longitude": 125.61 },
+  { "id": "Baguio", "latitude": 16.41, "longitude": 120.60 },
+  { "id": "Tacloban", "latitude": 11.24, "longitude": 125.00 }
+]

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "demo-gfs",
+      "aliases": ["demo-global"],
+      "name": "GFS example with two mirrors",
+      "provider": "NOAA",
+      "docs": "https://registry.opendata.aws/noaa-gfs-bdp-pds/",
+      "products": ["pgrb2.0p25", "pgrb2.0p50"],
+      "cycles": [0, 6, 12, 18],
+      "max_hour": 120,
+      "step": 3,
+      "bounds": [-180, -90, 180, 90],
+      "mirrors": [
+        {
+          "name": "aws",
+          "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{date}/{cycle}/atmos/gfs.t{cycle}z.{product}.f{f03}",
+          "index": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{date}/{cycle}/atmos/gfs.t{cycle}z.{product}.f{f03}.idx"
+        },
+        {
+          "name": "google",
+          "url": "https://storage.googleapis.com/global-forecast-system/gfs.{date}/{cycle}/atmos/gfs.t{cycle}z.{product}.f{f03}",
+          "index": "https://storage.googleapis.com/global-forecast-system/gfs.{date}/{cycle}/atmos/gfs.t{cycle}z.{product}.f{f03}.idx"
+        }
+      ]
+    }
+  ]
+}

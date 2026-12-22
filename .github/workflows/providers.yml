@@ -1,0 +1,216 @@
+name: Provider compatibility
+on:
+  schedule:
+    - cron: '23 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked -p oxinwp
+      - name: Check live and archived products
+        shell: bash
+        run: |
+          mkdir checks
+          failed=0
+          check() {
+            local code=0 attempt=1 label="$1" command=monitor report retries=1
+            case "$1" in
+              fnl|cfsr|ifs-gdex)
+                # Give a rate-limited archive time to recover within the same deadline.
+                retries=3
+                ;;
+              ndfd|snow4)
+                command="$1"
+                shift
+                ;;
+              bufkit|mos|arl|nc|grib|zarr)
+                command="$1"
+                shift
+                label="$1"
+                ;;
+            esac
+            report="checks/$label.json"
+            while [[ -e "$report" ]]; do
+              attempt=$((attempt+1))
+              report="checks/$label-$attempt.json"
+            done
+            local -a run=(timeout --kill-after=5s 120s target/release/oxinwp --json --retries "$retries" "$command" "$@")
+            "${run[@]}" > "$report" || code=$?
+            # GDEX can rate-limit a whole burst. Keep the first report and
+            # allow one cooldown after the client's short retries.
+            if (( code == 1 && retries == 3 )) && grep -q 'HTTP 429' "$report" && ! grep -q 'retry after' "$report"; then
+              echo "::warning::Rate limited by GDEX for $label, retrying once in 60s"
+              cat "$report"
+              sleep 60
+              report="${report%.json}-retry.json"
+              code=0
+              "${run[@]}" > "$report" || code=$?
+            fi
+            if (( code != 0 )); then
+              echo "::error::Check failed for $label (exit $code)"
+              failed=1
+              if [[ ! -s "$report" ]]; then
+                printf '[{"model":"%s","ok":false,"exit_code":%d}]\n' "$label" "$code" > "$report"
+              fi
+            fi
+            cat "$report"
+          }
+          check gfs --source aws --max-age 18 --expect ':TMP:2 m above ground:' --expect ':UGRD:10 m above ground:'
+          check hrrr --max-age 6 --expect ':TMP:2 m above ground:'
+          check ifs --max-age 24
+          check gdps --max-age 36
+          check icon --max-age 24
+          check ukmo --max-age 24
+          check arome --max-age 24
+          check arome-arctic --max-age 24
+          check bris-nordic --max-age 24
+          check nc nora3-atmos -r 2025010100 --field air_temperature_2m --select time=0 --lat 59.91 --lon 10.75 --max-bytes 650000
+          check nc met-nordic-v4 -r 2025010100 --field air_temperature_2m --select time=0 --lat 59.91 --lon 10.75 --max-bytes 650000
+          # Spread the three GDEX archive requests across the sweep to avoid a burst.
+          check fnl -r 2025010100
+          check nora10 -p winddir_030m -r 2010010100
+          check grib cwam -p swh --message 1 --lat 55 --lon 7 --max-bytes 500000
+          check grib ewam -p swh --message 1 --lat 55 --lon 7 --max-bytes 1000000
+          check grib gwam -p swh --message 1 --lat 55 --lon 7 --max-bytes 1800000
+          check nc msm-nc -p pressure --field temp --select time=@6,p=@850 --lat 35.68 --lon 139.69 --max-bytes 600000
+          check nc msm-daily -r 2025010100 -p pressure --field temp --select time=0,p=@850 --lat 35.68 --lon 139.69 --max-bytes 600000
+          check nc rsm-daily -r 2005010100 -p pressure --field temp --select time=0,p=@850 --lat 35.68 --lon 139.69 --max-bytes 600000
+          check zarr seas5 --field t2m -r 2025010100 -f 24 --member 0 --lat 35.22 --lon -97.44 --max-bytes 1000000
+          check zarr seas5-hindcast-pl --field t --level 850 -r 2005010100 -f 24 --member 0 --lat 35.22 --lon -97.44 --max-bytes 2500000
+          check zarr ifs-46-pl --field t --level 850 -r 2026080100 -f 24 --member 1 --lat 35.22 --lon -97.44 --max-bytes 1000000
+          check zarr ifs-46-reforecast-ocean --field ssh -r 2006010300 -f 24 --member 1 --lat 0.1 --lon -155.1 --max-bytes 1000000
+          check zarr arco-era5 --field temperature --level 850 -r 2025010100 --points examples/locations.json --max-bytes 1000000
+          check nc arome-hu --field U10 --lat 47.5 --lon 19.04 --max-bytes 500000
+          check zarr arco-era5 --field temperature --level 850 -r 2025010100 --lat 14.6 --lon 120.98 --max-bytes 1000000
+          check zarr arco-era5-ml --field temperature --level 137 -r 2025010100 --lat 14.6 --lon 120.98 --max-bytes 1000000
+          check zarr arco-era5-sfc --field t2m -r 2025010100 --lat 14.6 --lon 120.98 --max-bytes 1000000
+          check zarr arco-era5-fc --field tp -r 2025010106 -f 12 --lat 14.6 --lon 120.98 --max-bytes 1000000
+          check zarr arco-era5-moisture --field q --level 120 -r 2025010100 --lat 14.6 --lon 120.98 --max-bytes 1000000
+          check nc wrf-oahu --field Tair -f 6 --lat 21.3 --lon -157.9 --max-bytes 80000
+          check nc ncep-pac --field tmp2m -f 15 --lat 14.6 --lon 120.98 --max-bytes 80000
+          check nc ww3-hawaii --field Thgt -f 6 --lat 20.5 --lon -158.1 --max-bytes 80000
+          check nc swan-oahu --field shgt -f 6 --lat 21.24 --lon -157.94 --max-bytes 80000
+          check nc roms-hi --field temp -l 1 --lat 20.5 --lon -158.1 --max-bytes 80000
+          check nc wrf-hu --field T_p850 --lat 47.5 --lon 19.04 --max-bytes 900000
+          check nc meander -f 1 -l 15 --field T2 --lat 47.5 --lon 19.04 --max-bytes 500000
+          check nc focus-hu -f 78 --field T2 --lat 47.5 --lon 19.04 --max-bytes 60000
+          check nc chimere-hu --field NO2 --lat 47.5 --lon 19.04 --max-bytes 40000
+          check grib aladin-si -f 3 --message 1 --lat 46 --lon 14 --max-bytes 550000
+          check grib inca-si --message 1 --lat 46 --lon 14 --max-bytes 4000000
+          check grib inca-si -p 30min --message 1 --lat 46 --lon 14 --max-bytes 4000000
+          check grib nwps --message 1 --lat 18.47 --lon -66.1 --max-bytes 300000
+          check grib nsst -p 0.5 --message 1 --lat 16.5 --lon -66.1 --max-bytes 480000
+          check aice-v2 --max-age 48
+          check topaz5 --max-age 48 -f 25
+          check barents-eps --max-age 36 --member 24
+          check dustcs --max-age 48
+          check ww3-4km --max-age 36
+          check meps-member --max-age 24 -p pl
+          check wrf-galicia --max-age 36
+          check wmop --max-age 72
+          check mos swsmos A006,V689 --hour 1 --max-bytes 4000000
+          check grib warnmos --message 1 --lat 51 --lon 10 --max-bytes 1500000
+          check grib warnmos-long --message 1 --lat 51 --lon 10 --max-bytes 1500000
+          check snow4 -p obdn --lat 51 --lon 9 --max-bytes 2000000
+          check snow4 -p gwn --lat 51 --lon 9 --max-bytes 2000000
+          check barra-c2 -r 2025010100 -v CAPE
+          check aladin --max-age 24
+          check aladin-cz --max-age 24
+          check silam --max-age 72
+          check cfsr -r 2009010100
+          check hirlam -r 2021010100
+          check fourcastnet-v1 -r 2021010100
+          check harmonie-dini --max-age 24
+          check bam --max-age 48
+          check gsm --max-age 48
+          check icon-2i --max-age 48
+          check icon-ch1 --max-age 24
+          check geos-fp --max-age 48
+          check ncep-r1 -r 2025010100
+          check narr -r 2025010100
+          check ruc -r 2010010100
+          check navgem --max-age 48
+          check graphcast --max-age 72
+          check barra-sy -r 2010010100
+          check cma-dust --max-age 36
+          check cma-geps --max-age 36
+          check ukmo-wis --max-age 36
+          check wipps-it --max-age 36
+          check wrf-cyprus --max-age 36
+          check eagle --max-age 96 --attempts 16 --expect ':TMP:2 m above ground:'
+          check eagle-ens --max-age 96 --attempts 16 --expect ':TMP:2 m above ground:'
+          check pmlgefs -r 2025121500 --expect ':TMP:2 m above ground:'
+          check 557ww --max-age 36 --expect ':PRES:surface:'
+          check glmp-subh --max-age 4 --attempts 12
+          check glmp -p alaska --max-age 6
+          check uvi --max-age 72
+          check cbofs -p met.forecast --max-age 24
+          check lmhofs -p regulargrid --max-age 24
+          check wcofs -p 2ds --max-age 48
+          check wrf-ar --max-age 24
+          check alaro-pl --max-age 36
+          check arome-pl --max-age 36
+          check cosmo-pl --max-age 36
+          check fmi-harmonie --region 23_59_26_61 --max-age 12
+          check fmi-nemo --region 23_58_26_60 --max-age 36
+          check fmi-wam --region 23_58_26_60 --max-age 24
+          check harmonie-ie --max-age 12
+          check harmonie-ie-wide --max-age 12
+          check href-members -r 2025010100
+          check nssl-wrf -r 2026010100
+          check gfs-ncei -r 2025010100 --expect ':TMP:2 m above ground:'
+          check nam-ncei -r 2025010100 --expect ':TMP:2 m above ground:'
+          check gefs-ncei -p b-2p50 -r 2020090100 -f 90 --expect ':PRES:mean sea level:'
+          check eta-ncei -r 2004010100
+          check nmme-cfsv2 -r 2025020100
+          check ifs-gdex -p fc.sfc -r 2025010100
+          check bufkit sref KORD -r 2014030303 --member mean
+          check mos avn KDSM -r 2002060100 -f 6 --field tmp,dpt
+          check mos nbs KDSM --field tmp,wsp
+          check mos mosmix-l --lat 14.6 --lon 120.98 --max-distance-km 35 --field TTT,Td -f 1
+          check mos mosmix-snow Z901 --field TTT -f 1
+          check mos dmo-icon 98429 --field TTT,Td -f 6
+          check hrepa --max-age 24
+          check nsrps-caldas --max-age 24
+          check ohps -f 48 --max-age 36
+          check grib cansips -r 2026120100 -p P01M-P03M --message 1 --sparse --lat 14.6 --lon 120.98 --max-bytes 100000
+          check cansips-hindcast -r 2010010100 -p P11M
+          check arl ngm-arl -r 1995010100 --field MSLP --cell 1,1 --verify-field --max-bytes 8192
+          check arl gdas-arl -r 2025010100 --time 2025010409 --field TEMP --z 3 --lat 14.6 --lon 120.98 --max-bytes 65000
+          check arl rrfs-arl -p ak -r 2026120100 --field T02M --cell 1,1 --max-bytes 8192
+          check nc access-g -r 2023010100 --field temp_scrn --select time=@2023-01-01T06:00:00Z..@2023-01-01T12:00:00Z --lat 14.6 --lon 120.98 --max-bytes 360000
+          check nc access-sy -r 2023010101 -p analysis-pl --field air_temp --select time=@2023-01-01T01:00:00Z,lvl=@85000 --lat -33.87 --lon 151.21 --max-bytes 360000
+          check nc access-nqe -r 2023010106 --member 28 -p perturbed-10min --field temp_scrn --select time=@2023-01-01T06:10:00Z --lat -19.26 --lon 146.82 --max-bytes 360000
+          check nc access-s2 -r 2019010100 --field tas --select time=0 --lat 14.6 --lon 120.98 --max-bytes 360000
+          check nc access-s2-calibrated -r 2005010100 --field pr --select time=0 --lat -33.87 --lon 150.94 --max-bytes 360000
+          check auswave-g -p FJ01.grid -r 2024120900
+          check nc wrf-nardda -r 2025010100 --field U --select bottom_top=0 --lat 39.1 --lon -94.6 --max-bytes 230000
+          check grib msm-2011 -p hybrid -r 2011031100 --message 1 --sparse --lat 35.68 --lon 139.69 --max-bytes 4096
+          check nc cpc-canesm5 --field fcst --select ensmem=0,target=0 --lat 14.6 --lon 120.98 --max-bytes 262144
+          check nc cpc-nmme -r 2026120800 -p seasonal-adjusted --field prob_above --select target=0 --lat 35.22 --lon -97.44 --max-bytes 262144
+          check grib navgem-godae -r 2025010100 -p pressure -v geop_ht -l 500 --message 1 --lat 14.6 --lon 120.98 --max-bytes 950000
+          check grib cpc-cfsv1 -r 2012010800 --message 1 --lat 14.6 --lon 120.98 --max-bytes 200000
+          check grib ndfd --message 1 --sparse --lat 35.22 --lon -97.44 --max-bytes 1800000
+          check ndfd -p auto --as-of 202501010048 --valid 2025010106 --lat 13.5 --lon 144.8 --max-bytes 4096
+          check gefs-ready --max-age 36
+          check geps-prob --max-age 36
+          check cfs-time --max-age 36 --expect ':TMP:2 m above ground:'
+          check rrfs-firewx --max-age 36
+          check enkfgdas --max-age 36
+          check ifs-04 -r 2023120106
+          check ruc -p 211 -r 2005050100 -f 3 --expect ':TMP:2 m above gnd:'
+          check rrfs-retro -r 2024052000 --expect ':TMP:2 m above ground:'
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: provider-reports
+          path: checks/*.json
+          retention-days: 14

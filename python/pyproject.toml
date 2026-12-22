@@ -1,0 +1,25 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxidize-nwp"
+description = "Discover, retrieve and sample numerical weather prediction data with Rust"
+requires-python = ">=3.10"
+license = "MIT"
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/ShianMike/oxidize-nwp"
+Documentation = "https://github.com/ShianMike/oxidize-nwp/blob/main/docs/workflows.md#python"
+Issues = "https://github.com/ShianMike/oxidize-nwp/issues"
+
+[project.optional-dependencies]
+xarray = ["numpy>=1.23", "xarray>=2023.1", "pyproj>=3.4", "scipy>=1.10"]
+plot = ["numpy>=1.23", "xarray>=2023.1", "pyproj>=3.4", "scipy>=1.10", "matplotlib>=3.7"]
+
+map = ["numpy>=1.23", "xarray>=2023.1", "pyproj>=3.4", "scipy>=1.10", "matplotlib>=3.7", "cartopy>=0.24"]
+
+[tool.maturin]
+module-name = "oxidize_nwp._oxidize_nwp"
+python-source = "bindings"

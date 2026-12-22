@@ -1,0 +1,519 @@
+[
+  {
+    "collections": [
+      "cams_europe"
+    ],
+    "bounds": [
+      71.95,
+      -24.95,
+      30.049995,
+      44.95
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "cams_global"
+    ],
+    "bounds": [
+      -90.0,
+      -180.0,
+      90.0,
+      179.6
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "cams_global_greenhouse_gases"
+    ],
+    "bounds": [
+      -90.0,
+      -180.0,
+      90.0,
+      179.9
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "chmi_aladin_central_europe_2km"
+    ],
+    "bounds": [
+      38.598984,
+      1.3339996,
+      56.153156,
+      34.322952
+    ],
+    "projection": "PROJCRS[\"Lambert Conic Conformal\",BASEGEOGCRS[\"GCS_Sphere\",DATUM[\"D_Sphere\",ELLIPSOID[\"Sphere\",6371229.0,0.0]]],CONVERSION[\"Lambert Conic Conformal\",METHOD[\"Lambert Conic Conformal (2SP)\"],PARAMETER[\"Latitude of 1st standard parallel\",46.244],PARAMETER[\"Latitude of 2nd standard parallel\",46.244],PARAMETER[\"Latitude of false origin\",46.244],PARAMETER[\"Longitude of false origin\",17.0]],CS[Cartesian,2],AXIS[\"easting\",east],AXIS[\"northing\",north],LENGTHUNIT[\"metre\",1],USAGE[SCOPE[\"grid\"],BBOX[38.598984,1.3339996,56.153156,34.322952]]]"
+  },
+  {
+    "collections": [
+      "chmi_aladin_cz_1km"
+    ],
+    "bounds": [
+      48.5,
+      12.0,
+      51.098,
+      18.995
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "cma_grapes_global"
+    ],
+    "bounds": [
+      -89.9375,
+      -180.0,
+      89.9375,
+      179.875
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "cmc_gem_gdps_15km",
+      "cmc_gem_gdps_15km_upper_level"
+    ],
+    "bounds": [
+      -90.0,
+      -180.0,
+      90.0,
+      179.85
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "cmc_gem_geps",
+      "jma_gsm",
+      "ncep_gefs05"
+    ],
+    "bounds": [
+      -90.0,
+      -180.0,
+      90.0,
+      179.5
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "cmc_gem_hrdps"
+    ],
+    "bounds": [
+      39.626034,
+      -133.62952,
+      47.87646,
+      -40.708527
+    ],
+    "projection": "GEOGCRS[\"Rotated Lat/Lon\",BASEGEOGCRS[\"GCS_Sphere\",DATUM[\"D_Sphere\",ELLIPSOID[\"Sphere\",6371229.0,0.0]]],DERIVINGCONVERSION[\"Rotated Lat/Lon\",METHOD[\"PROJ ob_tran o_proj=longlat\"],PARAMETER[\"o_lon_p\",0],PARAMETER[\"o_lat_p\",36.0885],PARAMETER[\"lon_0\",245.305]]CS[ellipsoidal,2],AXIS[\"latitude\",north],AXIS[\"longitude\",east],ANGLEUNIT[\"degree\",0.0174532925199433],USAGE[SCOPE[\"grid\"],BBOX[39.626034,-133.62952,47.87646,-40.708527]]]"
+  },
+  {
+    "collections": [
+      "cmc_gem_hrdps_west"
+    ],
+    "bounds": [
+      45.92686,
+      -126.25641,
+      60.2894,
+      -114.45587
+    ],
+    "projection": "GEOGCRS[\"Rotated Lat/Lon\",BASEGEOGCRS[\"GCS_Sphere\",DATUM[\"D_Sphere\",ELLIPSOID[\"Sphere\",6371229.0,0.0]]],DERIVINGCONVERSION[\"Rotated Lat/Lon\",METHOD[\"PROJ ob_tran o_proj=longlat\"],PARAMETER[\"o_lon_p\",0],PARAMETER[\"o_lat_p\",-33.443382],PARAMETER[\"lon_0\",86.46358]]CS[ellipsoidal,2],AXIS[\"latitude\",north],AXIS[\"longitude\",east],ANGLEUNIT[\"degree\",0.0174532925199433],USAGE[SCOPE[\"grid\"],BBOX[45.92686,-126.25641,60.2894,-114.45587]]]"
+  },
+  {
+    "collections": [
+      "cmc_gem_rdps_10km"
+    ],
+    "bounds": [
+      -3.771976,
+      -124.61325,
+      50.039913,
+      32.107147
+    ],
+    "projection": "GEOGCRS[\"Rotated Lat/Lon\",BASEGEOGCRS[\"GCS_Sphere\",DATUM[\"D_Sphere\",ELLIPSOID[\"Sphere\",6371229.0,0.0]]],DERIVINGCONVERSION[\"Rotated Lat/Lon\",METHOD[\"PROJ ob_tran o_proj=longlat\"],PARAMETER[\"o_lon_p\",0],PARAMETER[\"o_lat_p\",-31.758286],PARAMETER[\"lon_0\",87.596985]]CS[ellipsoidal,2],AXIS[\"latitude\",north],AXIS[\"longitude\",east],ANGLEUNIT[\"degree\",0.0174532925199433],USAGE[SCOPE[\"grid\"],BBOX[-3.771976,-124.61325,50.039913,32.107147]]]"
+  },
+  {
+    "collections": [
+      "dmi_harmonie_arome_europe"
+    ],
+    "bounds": [
+      39.670998,
+      -25.421997,
+      62.667618,
+      40.069855
+    ],
+    "projection": "PROJCRS[\"Lambert Conic Conformal\",BASEGEOGCRS[\"GCS_Sphere\",DATUM[\"D_Sphere\",ELLIPSOID[\"Sphere\",6371229.0,0.0]]],CONVERSION[\"Lambert Conic Conformal\",METHOD[\"Lambert Conic Conformal (2SP)\"],PARAMETER[\"Latitude of 1st standard parallel\",55.5],PARAMETER[\"Latitude of 2nd standard parallel\",55.5],PARAMETER[\"Latitude of false origin\",55.5],PARAMETER[\"Longitude of false origin\",352.0]],CS[Cartesian,2],AXIS[\"easting\",east],AXIS[\"northing\",north],LENGTHUNIT[\"metre\",1],USAGE[SCOPE[\"grid\"],BBOX[39.670998,-25.421997,62.667618,40.069855]]]"
+  },
+  {
+    "collections": [
+      "dwd_ewam"
+    ],
+    "bounds": [
+      30.0,
+      -10.5,
+      66.0,
+      42.0
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "dwd_gwam"
+    ],
+    "bounds": [
+      -85.25,
+      -180.0,
+      89.25,
+      179.75
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "dwd_icon",
+      "ecmwf_aifs025_ensemble",
+      "ecmwf_aifs025_single",
+      "ecmwf_ifs025",
+      "ecmwf_ifs025_ensemble",
+      "ecmwf_wam025",
+      "meteofrance_arpege_world025",
+      "ncep_aigefs025",
+      "ncep_aigfs025",
+      "ncep_gefs025",
+      "ncep_gfs025",
+      "ncep_gfswave025",
+      "ncep_hgefs025_ensemble_mean"
+    ],
+    "bounds": [
+      -90.0,
+      -180.0,
+      90.0,
+      179.75
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "dwd_icon_d2",
+      "dwd_icon_d2_15min"
+    ],
+    "bounds": [
+      43.18,
+      -3.94,
+      58.08,
+      20.339998
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "dwd_icon_eu"
+    ],
+    "bounds": [
+      29.5,
+      -23.5,
+      70.5,
+      62.5
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "ecmwf_aifs_europe_ensemble",
+      "ecmwf_aifs_europe_ensemble_mean"
+    ],
+    "bounds": [
+      33.0211,
+      -11.0,
+      70.9601,
+      37.0
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "ecmwf_ec46_ensemble_mean",
+      "ecmwf_ec46_weekly",
+      "ecmwf_ifs",
+      "ecmwf_seas5_daily_ensemble_mean",
+      "ecmwf_seas5_ensemble_mean",
+      "ecmwf_seas5_monthly",
+      "ecmwf_wam"
+    ],
+    "bounds": [
+      -90.0,
+      -180.0,
+      90.0,
+      180.0
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "ecmwf_ifs_europe_ensemble",
+      "ecmwf_ifs_europe_ensemble_mean"
+    ],
+    "bounds": [
+      33.005,
+      -11.0,
+      70.967,
+      37.0
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "geosphere_arome_austria"
+    ],
+    "bounds": [
+      42.981,
+      5.498,
+      51.819,
+      22.102001
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "geosphere_claef_austria"
+    ],
+    "bounds": [
+      43.002,
+      5.0317,
+      51.498,
+      22.5682
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "italia_meteo_arpae_icon_2i"
+    ],
+    "bounds": [
+      33.7,
+      3.0,
+      48.9,
+      22.0
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "jma_msm",
+      "jma_msm_upper_level"
+    ],
+    "bounds": [
+      22.4,
+      120.0,
+      47.6,
+      150.0
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "knmi_harmonie_arome_europe"
+    ],
+    "bounds": [
+      39.74063,
+      -25.162262,
+      62.619324,
+      38.75702
+    ],
+    "projection": "GEOGCRS[\"Rotated Lat/Lon\",BASEGEOGCRS[\"GCS_Sphere\",DATUM[\"D_Sphere\",ELLIPSOID[\"Sphere\",6371229.0,0.0]]],DERIVINGCONVERSION[\"Rotated Lat/Lon\",METHOD[\"PROJ ob_tran o_proj=longlat\"],PARAMETER[\"o_lon_p\",0],PARAMETER[\"o_lat_p\",35.0],PARAMETER[\"lon_0\",-8.000001]]CS[ellipsoidal,2],AXIS[\"latitude\",north],AXIS[\"longitude\",east],ANGLEUNIT[\"degree\",0.0174532925199433],USAGE[SCOPE[\"grid\"],BBOX[39.74063,-25.162262,62.619324,38.75702]]]"
+  },
+  {
+    "collections": [
+      "knmi_harmonie_arome_netherlands"
+    ],
+    "bounds": [
+      49.0,
+      0.0,
+      56.002,
+      11.281
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "meteofrance_arome_france0025",
+      "meteofrance_arome_france0025_15min",
+      "meteofrance_arome_france_hd",
+      "meteofrance_arome_france_hd_15min"
+    ],
+    "bounds": [
+      37.5,
+      -12.0,
+      55.4,
+      16.0
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "meteofrance_arpege_europe"
+    ],
+    "bounds": [
+      20.0,
+      -32.0,
+      72.0,
+      42.0
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "meteofrance_currents",
+      "meteofrance_sea_surface_temperature",
+      "meteofrance_wave"
+    ],
+    "bounds": [
+      -79.958336,
+      -179.95833,
+      90.041664,
+      179.95836
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "meteoswiss_icon_ch1",
+      "meteoswiss_icon_ch1_ensemble",
+      "meteoswiss_icon_ch2",
+      "meteoswiss_icon_ch2_ensemble"
+    ],
+    "bounds": [
+      42.57854,
+      1.2333984,
+      49.786846,
+      16.846222
+    ],
+    "projection": "GEOGCRS[\"Rotated Lat/Lon\",BASEGEOGCRS[\"GCS_Sphere\",DATUM[\"D_Sphere\",ELLIPSOID[\"Sphere\",6371229.0,0.0]]],DERIVINGCONVERSION[\"Rotated Lat/Lon\",METHOD[\"PROJ ob_tran o_proj=longlat\"],PARAMETER[\"o_lon_p\",0],PARAMETER[\"o_lat_p\",-43.0],PARAMETER[\"lon_0\",190.0]]CS[ellipsoidal,2],AXIS[\"latitude\",north],AXIS[\"longitude\",east],ANGLEUNIT[\"degree\",0.0174532925199433],USAGE[SCOPE[\"grid\"],BBOX[42.57854,1.2333984,49.786846,16.846222]]]"
+  },
+  {
+    "collections": [
+      "metno_nordic_pp"
+    ],
+    "bounds": [
+      52.302723,
+      1.918457,
+      72.18527,
+      41.764282
+    ],
+    "projection": "PROJCRS[\"Lambert Conic Conformal\",BASEGEOGCRS[\"GCS_Sphere\",DATUM[\"D_Sphere\",ELLIPSOID[\"Sphere\",6371229.0,0.0]]],CONVERSION[\"Lambert Conic Conformal\",METHOD[\"Lambert Conic Conformal (2SP)\"],PARAMETER[\"Latitude of 1st standard parallel\",63.0],PARAMETER[\"Latitude of 2nd standard parallel\",63.0],PARAMETER[\"Latitude of false origin\",63.0],PARAMETER[\"Longitude of false origin\",15.0]],CS[Cartesian,2],AXIS[\"easting\",east],AXIS[\"northing\",north],LENGTHUNIT[\"metre\",1],USAGE[SCOPE[\"grid\"],BBOX[52.302723,1.918457,72.18527,41.764282]]]"
+  },
+  {
+    "collections": [
+      "ncep_gfs013"
+    ],
+    "bounds": [
+      -89.912125,
+      -180.0,
+      89.912125,
+      179.88281
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "ncep_gfswave016"
+    ],
+    "bounds": [
+      -15.0,
+      -180.0,
+      52.5,
+      179.83334
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "ncep_hrrr_conus",
+      "ncep_hrrr_conus_15min",
+      "ncep_nam_conus"
+    ],
+    "bounds": [
+      21.137995,
+      -122.72,
+      47.842403,
+      -60.918
+    ],
+    "projection": "PROJCRS[\"Lambert Conic Conformal\",BASEGEOGCRS[\"GCS_Sphere\",DATUM[\"D_Sphere\",ELLIPSOID[\"Sphere\",6371229.0,0.0]]],CONVERSION[\"Lambert Conic Conformal\",METHOD[\"Lambert Conic Conformal (2SP)\"],PARAMETER[\"Latitude of 1st standard parallel\",38.5],PARAMETER[\"Latitude of 2nd standard parallel\",38.5],PARAMETER[\"Latitude of false origin\",0.0],PARAMETER[\"Longitude of false origin\",-97.5]],CS[Cartesian,2],AXIS[\"easting\",east],AXIS[\"northing\",north],LENGTHUNIT[\"metre\",1],USAGE[SCOPE[\"grid\"],BBOX[21.137995,-122.72,47.842403,-60.918]]]"
+  },
+  {
+    "collections": [
+      "ncep_nbm_conus"
+    ],
+    "bounds": [
+      19.228985,
+      -126.27699,
+      54.372913,
+      -59.042786
+    ],
+    "projection": "PROJCRS[\"Lambert Conic Conformal\",BASEGEOGCRS[\"GCS_Sphere\",DATUM[\"D_Sphere\",ELLIPSOID[\"Sphere\",6371200.0,0.0]]],CONVERSION[\"Lambert Conic Conformal\",METHOD[\"Lambert Conic Conformal (2SP)\"],PARAMETER[\"Latitude of 1st standard parallel\",25.0],PARAMETER[\"Latitude of 2nd standard parallel\",25.0],PARAMETER[\"Latitude of false origin\",0.0],PARAMETER[\"Longitude of false origin\",-95.0]],CS[Cartesian,2],AXIS[\"easting\",east],AXIS[\"northing\",north],LENGTHUNIT[\"metre\",1],USAGE[SCOPE[\"grid\"],BBOX[19.228985,-126.27699,54.372913,-59.042786]]]"
+  },
+  {
+    "collections": [
+      "ncep_rrfs_conus",
+      "ncep_rrfs_conus_15min"
+    ],
+    "bounds": [
+      21.138098,
+      -122.72,
+      47.84246,
+      -60.91774
+    ],
+    "projection": "PROJCRS[\"Lambert Conic Conformal\",BASEGEOGCRS[\"GCS_Sphere\",DATUM[\"D_Sphere\",ELLIPSOID[\"Sphere\",6371229.0,0.0]]],CONVERSION[\"Lambert Conic Conformal\",METHOD[\"Lambert Conic Conformal (2SP)\"],PARAMETER[\"Latitude of 1st standard parallel\",38.5],PARAMETER[\"Latitude of 2nd standard parallel\",38.5],PARAMETER[\"Latitude of false origin\",38.5],PARAMETER[\"Longitude of false origin\",-97.5]],CS[Cartesian,2],AXIS[\"easting\",east],AXIS[\"northing\",north],LENGTHUNIT[\"metre\",1],USAGE[SCOPE[\"grid\"],BBOX[21.138098,-122.72,47.84246,-60.91774]]]"
+  },
+  {
+    "collections": [
+      "ncep_rrfs_north_america"
+    ],
+    "bounds": [
+      -1.5571692,
+      -157.3789,
+      41.500446,
+      -1.9083252
+    ],
+    "projection": "GEOGCRS[\"Rotated Lat/Lon\",BASEGEOGCRS[\"GCS_Sphere\",DATUM[\"D_Sphere\",ELLIPSOID[\"Sphere\",6371229.0,0.0]]],DERIVINGCONVERSION[\"Rotated Lat/Lon\",METHOD[\"PROJ ob_tran o_proj=longlat\"],PARAMETER[\"o_lon_p\",0],PARAMETER[\"o_lat_p\",-34.999992],PARAMETER[\"lon_0\",67.0]]CS[ellipsoidal,2],AXIS[\"latitude\",north],AXIS[\"longitude\",east],ANGLEUNIT[\"degree\",0.0174532925199433],USAGE[SCOPE[\"grid\"],BBOX[-1.5571692,-157.3789,41.500446,-1.9083252]]]"
+  },
+  {
+    "collections": [
+      "ukmo_global_deterministic_10km"
+    ],
+    "bounds": [
+      -90.0,
+      -180.0,
+      89.90625,
+      179.85938
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "ukmo_global_ensemble_20km"
+    ],
+    "bounds": [
+      -90.0,
+      -180.0,
+      89.8125,
+      179.71875
+    ],
+    "projection": null
+  },
+  {
+    "collections": [
+      "ukmo_uk_deterministic_2km",
+      "ukmo_uk_ensemble_2km"
+    ],
+    "bounds": [
+      44.508755,
+      -17.152863,
+      61.92511,
+      15.352753
+    ],
+    "projection": "PROJCRS[\"Lambert Azimuthal Equal-Area\",BASEGEOGCRS[\"GCS_Sphere\",DATUM[\"D_Sphere\",ELLIPSOID[\"Sphere\",6371229.0,0.0]]],CONVERSION[\"Lambert Azimuthal Equal-Area\",METHOD[\"Lambert Azimuthal Equal-Area\"],PARAMETER[\"Latitude of natural origin\", 54.9],PARAMETER[\"Longitude of natural origin\", -2.5],PARAMETER[\"False easting\", 0.0],PARAMETER[\"False northing\", 0.0]],CS[Cartesian,2],AXIS[\"easting\",east],AXIS[\"northing\",north],LENGTHUNIT[\"metre\",1.0],USAGE[SCOPE[\"grid\"],BBOX[44.508755,-17.152863,61.92511,15.352753]]]"
+  }
+]

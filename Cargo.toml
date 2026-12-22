@@ -1,0 +1,88 @@
+[workspace]
+members = ["oxinwp", "python"]
+default-members = [".", "oxinwp"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+repository = "https://github.com/ShianMike/oxidize-nwp"
+license = "MIT"
+edition = "2024"
+rust-version = "1.89"
+
+[workspace.dependencies]
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "rt-multi-thread", "time", "sync"] }
+tempfile = "3"
+
+[package]
+name = "oxidize-nwp"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+description = "Discover, subset, retrieve and sample numerical weather prediction data"
+keywords = ["weather", "grib", "forecast", "nwp", "meteorology"]
+categories = ["science", "asynchronous"]
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+futures-util.workspace = true
+tempfile.workspace = true
+regex = "1"
+blake3 = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots", "stream", "http2", "cookies"] }
+jpeg2k = { version = "0.10", default-features = false, features = ["openjpeg-sys"], optional = true }
+grib-reader = { version = "0.8", default-features = false, features = ["codecs"], optional = true }
+netcdf-reader = { version = "0.13", default-features = false, features = ["netcdf4", "cf"], optional = true }
+hdf5-reader = { version = "0.13", optional = true }
+ndarray = { version = "0.17", optional = true }
+half = {version = "2.7", optional=true}
+bzip2 = "0.6"
+flate2 = "1"
+quick-xml = { version = "0.42.0", features = ["serialize", "encoding"] }
+zstd = { version = "0.13", default-features = false, optional = true }
+lz4_flex = {version = "0.14.2", default-features = false, features = ["std", "safe-decode", "checked-decode"], optional = true}
+arrow-array = { version = "57.3", optional = true }
+arrow-ipc = { version = "57.3", optional = true }
+arrow-schema = { version = "57.3", optional = true }
+parquet = { version = "57.3", default-features = false, features = ["arrow", "snap"], optional = true }
+
+[features]
+default = ["grid", "netcdf", "zarr"]
+zarr = ["dep:lz4_flex","dep:half","dep:zstd"]
+columnar = ["grid", "dep:arrow-array", "dep:arrow-ipc", "dep:arrow-schema", "dep:parquet"]
+grid = ["dep:grib-reader", "dep:jpeg2k"]
+netcdf = ["dep:netcdf-reader", "dep:hdf5-reader", "dep:ndarray"]
+
+[dev-dependencies]
+tiny_http = "0.12"
+
+[[example]]
+name = "locations"
+required-features = ["grid"]
+
+[[example]]
+name = "check_series"
+required-features = ["grid"]
+
+[[example]]
+name = "check_history"
+required-features = ["grid"]
+
+# Keep debug and test builds small on machines used for weather data.
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.release]
+strip = "debuginfo"
