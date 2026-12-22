@@ -1,6 +1,8 @@
 # ![oxidize-nwp — Numerical weather prediction in Rust](assets/banner.svg)
 
-**oxidize-nwp** is a Rust library, the `oxinwp` command-line tool and Python bindings for weather model data. Find a model run, inspect its fields and read the locations and forecast hours you need. On supported archives the client can sample a point without downloading the full grid.
+**oxidize-nwp** is a Rust library with a command-line tool (`oxinwp`) and Python bindings for numerical weather prediction data. Search NOAA GFS, HRRR and GEFS, ECMWF IFS, ERA5 and other grids. Read GRIB2, NetCDF and Zarr data, select individual fields and return point forecasts as JSON. On supported archives you can sample a location without downloading the full grid.
+
+[Website](https://oxinwp.pages.dev/) · [Search weather models](https://oxinwp.pages.dev/models/) · [Agent guide](https://oxinwp.pages.dev/llms.txt) · [Model catalog as JSON](https://oxinwp.pages.dev/models.json)
 
 [Download v0.1.0](https://github.com/ShianMike/oxidize-nwp/releases/tag/v0.1.0) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/ShianMike/oxidize-nwp/issues)
 
@@ -449,6 +451,8 @@ Use `Client::om_members` for a range of members and `om::align` to compare serie
 Read the [contribution guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md). Follow the [security policy](SECURITY.md) to report suspected vulnerabilities privately.
 
 ## Development
+
+See the [website build guide](site/README.md) to preview the landing page and searchable catalog locally.
 
 ```sh
 cargo fmt --all -- --check

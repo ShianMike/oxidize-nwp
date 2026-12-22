@@ -1,0 +1,82 @@
+<section class="hero wrap">
+  <div class="pitch">
+    <a class="release" href="$repo/releases/tag/v$version"><span class="led"></span> oxinwp v$version <span class="muted">/</span> Rust</a>
+    <h1>Weather data<br>for terminals<br>and AI agents<span aria-hidden="true" class="cursor"></span></h1>
+    <p>Find a model run, sample a grid cell and get JSON back. Use the same Rust engine in your terminal, Python scripts and agent workflows.</p>
+    <div class="cta">
+      <a class="main-action" href="#quickstart">Get started <span aria-hidden="true">↓</span></a>
+      <a class="secondary" href="models/">Explore models <span aria-hidden="true">→</span></a>
+    </div>
+    <button class="agent-copy copy" data-target="prompt" hidden>Copy setup for agents</button>
+    <noscript><a class="agent-copy" href="llms.txt">Setup for agents</a></noscript>
+  </div>
+  <figure class="scope" aria-label="Archived NOAA GFS wind field for North America">
+    <div class="rail">
+      <a href="models/gfs/"><span class="led"></span>NOAA GFS</a>
+      <span>01 Jan 2025 · 00 UTC</span>
+      <button id="motion" aria-label="Pause animation" title="Pause animation" hidden><i></i></button>
+    </div>
+    <div class="plot">
+      <canvas aria-label="Wind over North America. The dots flow with the wind. Stronger winds form brighter ridges." role="img"></canvas>
+      <div class="plot-title">Wind speed <span>m/s</span></div>
+      <span class="plot-label">North America</span>
+      <div id="fallback">GFS wind at 250 hPa<br>39°N 97°W · 53.9 m/s</div>
+    </div>
+    <figcaption>
+      <div class="reading"><span id="position">39°N 97°W</span><span id="speed">53.9 m/s</span></div>
+      <div class="levels" role="group" aria-label="Pressure level" hidden>
+        <button data-level="250" aria-pressed="true">250 hPa</button>
+        <button data-level="500" aria-pressed="false">500 hPa</button>
+        <button data-level="850" aria-pressed="false">850 hPa</button>
+      </div>
+    </figcaption>
+  </figure>
+</section>
+<section aria-label="Featured grids" class="featured">
+  <div class="wrap">
+    <a class="all" href="models/"><strong>$grids grids</strong> from $providers providers <span aria-hidden="true">↗</span></a>
+    <a href="models/gfs/">GFS</a><a href="models/hrrr/">HRRR</a>
+    <a href="models/ifs/">ECMWF IFS</a><a href="models/icon/">ICON</a>
+    <a href="models/gefs/">GEFS</a><a href="models/era5/">ERA5</a>
+  </div>
+</section>
+<section id="quickstart" class="block wrap">
+  <div>
+    <h2>Start in the terminal</h2>
+    <p>Download the CLI for your platform and extract the archive. Run the example inside that folder to see available GFS products. It works offline.</p>
+    <a class="guide" href="$repo#start-with-a-small-forecast">Build from source $arrow</a>
+  </div>
+  <div class="start">
+    <div class="platforms" role="group" aria-label="Choose your platform" hidden>
+      <button data-platform="windows" aria-pressed="true">Windows</button>
+      <button data-platform="linux" aria-pressed="false">Linux</button>
+      <button data-platform="macos" aria-pressed="false">macOS</button>
+    </div>
+    <a id="archive" class="main-action" href="$repo/releases/latest">Download oxinwp $arrow</a>
+    <a class="checksums" href="$repo/releases/download/v$version/SHA256SUMS">Checksums</a>
+    $first_command
+  </div>
+</section>
+<section id="agents" class="block wrap">
+  <div>
+    <h2>Give your agent a forecast query</h2>
+    <p>Point an agent at the CLI and ask for a structured result. This example uses a specific GFS run and caps the selected GRIB data at 450,000 bytes.</p>
+    <div class="links"><a href="llms.txt">Agent guide</a><a href="models.json">Model catalog (JSON)</a></div>
+  </div>
+  <div>
+    <h3>Agent prompt</h3>
+    $agent_command
+    <h3>Equivalent CLI command</h3>
+    $sample_command
+  </div>
+</section>
+<section class="wrap more">
+  <h2>Work with the data</h2>
+  <div class="paths">
+    <a href="$repo#rust-library"><strong>Rust library $arrow</strong>Resolve mirrors and read selected GRIB fields with a shared download budget.</a>
+    <a href="$guide#python"><strong>Python bindings $arrow</strong>Interpolate levels, create labeled xarray datasets and plot profiles.</a>
+    <a href="$guide#local-http-api"><strong>Local HTTP API $arrow</strong>Serve model metadata and point samples over a local read-only interface.</a>
+  </div>
+  <p class="note">The animation uses <a href="models/gfs/">NOAA GFS</a> winds from 1 January 2025 at 00 UTC. Dot motion and vertical relief are illustrative. Select a pressure level, then hover, tap or use the arrow keys to inspect a grid cell. Press Home to return to the original location.</p>
+</section>
+<script src="wind.js" defer></script>

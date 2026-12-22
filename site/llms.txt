@@ -1,0 +1,36 @@
+# oxidize-nwp
+
+> A Rust library, the oxinwp CLI and Python bindings for numerical weather prediction data.
+
+## Catalog
+
+- [Search models](@BASE@models/)
+- [Model definitions](@BASE@models.json) is an array of grids with id, name, provider, products, aliases, cycle times, lead ranges, archive flags, options and provider notes. The first product is the default.
+- [Example grid](@BASE@models/gfs/) lists GFS products and dated command examples.
+- [Install the CLI](https://github.com/ShianMike/oxidize-nwp/releases/latest) for your platform. Put the extracted executable on PATH or use its local path.
+
+## CLI examples
+
+Use JSON output and check the exit status. The first three examples run offline.
+
+```sh
+oxinwp --json models --lat 14.6 --lon 120.98
+oxinwp --json show gfs
+oxinwp --json urls gfs -r 2025010100 -f 0 -p pgrb2.1p00
+```
+
+For an online point sample, request the two wind components at 250 hPa near 39°N, 97°W.
+
+```sh
+oxinwp --json grib gfs -r 2025010100 -f 0 -p pgrb2.1p00 -s ':(UGRD|VGRD):250 mb:' --lat 39 --lon -97 --max-bytes 450000
+```
+
+Read fields[].metadata.variable, fields[].metadata.valid_time, fields[].points[].value and transfer.bytes. UGRD is eastward wind and VGRD is northward wind in m/s. The pressure in metadata.level for this example is 25000 Pa. Report the sampled coordinates, run, lead and source. A missing value is not zero.
+
+Use UTC for run times and hours for leads. Verify current publication with latest or probe. The catalog describes supported requests. Availability varies with provider, date, product and credentials. Set a byte cap for remote reads. The grib command samples in memory. Use fetch only when saving a file is intended.
+
+## Documentation
+
+- [Examples and Rust API](https://github.com/ShianMike/oxidize-nwp#readme)
+- [Python, analysis and automation](https://github.com/ShianMike/oxidize-nwp/blob/main/docs/workflows.md)
+- [Data sources and coverage](https://github.com/ShianMike/oxidize-nwp/blob/main/docs/sources.md#availability-limits)

@@ -43,6 +43,13 @@ jobs:
         run: |
           cargo +stable run --quiet --locked --example catalog > docs/catalog.md
           git diff --exit-code -- docs/catalog.md
+      - name: Check site and offline catalog examples
+        if: runner.os == 'Linux'
+        run: |
+          python site/build.py --cli target/release/oxinwp --output target/site --base-url https://oxinwp.pages.dev/
+          python site/check.py target/site
+          node --check site/site.js
+          node --check site/wind.js
       - name: Package native CLI
         if: github.event_name != 'pull_request'
         run: python tools/package_cli.py --output target/packages
