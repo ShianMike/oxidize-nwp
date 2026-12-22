@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
+VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
 GITHUB = "https://github.com/ShianMike/oxidize-nwp"
 GUIDE = GITHUB + "/blob/main/docs"
 CHECKS = ROOT / "docs/grid-checks-2026-12-19.csv"
@@ -141,21 +142,32 @@ def shell(base, title, summary, body, path=""):
 
 
 def landing(base, models):
-    version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
+    version = VERSION
     template = Template((ROOT / "site/home.html").read_text(encoding="utf-8"))
-    prompt = (
-        f"Read {base}llms.txt and use the installed oxinwp CLI. "
-        "Get the GFS 250 hPa wind components at 39°N, 97°W for 2025-01-01 00 UTC, "
-        "lead 0, on the 1° grid. Limit the GRIB payload to 450000 bytes. "
-        "Return JSON with the valid time, units, components and bytes read."
+    setup = (
+        f"Install the oxidize-nwp CLI (oxinwp) v{version} for my user account. "
+        "Reuse a matching installation if available. If I have Node.js 20+, npm and tar on Windows x64, "
+        f"Linux x64 or Apple silicon, run `npm i -g oxinwp@{version}` with user permissions. "
+        "Otherwise, download the archive for my OS "
+        f"and CPU from {GITHUB}/releases/tag/v{version} and verify it against SHA256SUMS before extracting. "
+        "Put oxinwp on my user PATH. Run `oxinwp --version` and `oxinwp --json show gfs`, "
+        "then report the executable path and both results."
     )
-    sample = ("oxinwp --json grib gfs -r 2025010100 -f 0 -p pgrb2.1p00 "
-              "-s ':(UGRD|VGRD):250 mb:' --lat 39 --lon -97 --max-bytes 450000")
+    integration = (
+        f"Integrate oxidize-nwp into this project. Inspect the code and read {base}llms.txt. "
+        "If the weather data I need is unclear, ask me before editing. "
+        "Use the Rust library, Python bindings or `oxinwp --json` to fit the existing stack. "
+        "Limit downloads, preserve units and UTC timestamps, and handle missing values and errors. "
+        "Add and run an offline test, then show me a working example."
+    )
     body = template.substitute(
         repo=GITHUB, guide=GUIDE + "/workflows.md", arrow=ARROW, version=version,
         grids=len(models), providers=len({m["provider"] for m in models}),
+        npm_install="npm i -g oxinwp",
+        cargo_install=f"cargo install --git {GITHUB} --tag v{version} --locked oxinwp",
         first_command=command("oxinwp show gfs", "first"),
-        agent_command=command(prompt, "prompt"), sample_command=command(sample, "sample"),
+        setup_prompt=command(setup, "setup", "Copy installation prompt"),
+        integration_prompt=command(integration, "integration", "Copy integration prompt"),
     )
     return shell(base, "oxidize-nwp | Weather data for the CLI and AI agents",
                  "Find GFS, HRRR and ECMWF weather data with oxinwp. Download selected fields or sample forecasts as JSON using the Rust CLI, Python or an AI agent.", body)
@@ -190,15 +202,15 @@ def catalog(base, models):
 <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input id="query" type="search" aria-label="Search by model, provider or product" autocomplete="off" spellcheck="false" placeholder="Search models, providers or products">
 <kbd>/</kbd></label>
-<label class="select"><select id="provider" aria-label="Provider"><option value="">All providers</option>{options}</select>{NEXT}</label>
-<label class="select"><select id="scope" aria-label="Grid type"><option value="">All grids</option>
-<option value="standard">Exclude archives</option><option value="archive">Archives only</option></select>{NEXT}</label>
+<div class="select"><select id="provider" aria-label="Provider"><option value="">All providers</option>{options}</select>{NEXT}</div>
+<div class="select"><select id="scope" aria-label="Grid type"><option value="">All grids</option>
+<option value="standard">Exclude archives</option><option value="archive">Archives only</option></select>{NEXT}</div>
 </div>
 <div class="toolbar"><strong id="results" role="status">{len(models)} grids</strong>
 <button type="button" id="clear" hidden>Clear filters</button>
-<label class="sort">Sort by <select aria-label="Sort results" id="sort">
+<div class="sort">Sort by <select aria-label="Sort results" id="sort">
 <option value="">Featured</option><option value="id">Model ID</option><option value="provider">Provider</option>
-<option value="products">Most products</option></select>{NEXT}</label></div>
+<option value="products">Most products</option></select>{NEXT}</div></div>
 </search>
 <noscript><p>Browse all grids or use your browser’s Find command. Enable JavaScript to filter this list.</p></noscript>
 <div class="empty" hidden><h2>No matching grids</h2><p>Try a shorter name or clear the filters.</p></div>
@@ -214,9 +226,10 @@ Check <a href="{GUIDE}/sources.md#availability-limits">provider availability</a>
     return shell(base, "Weather model catalog for Rust and Python | oxidize-nwp",
                  f"Search {len(models)} weather grids by model, provider or product. Find NOAA GFS, HRRR, ECMWF IFS and more. Check UTC cycles and copy commands for the oxinwp CLI.", body, "models/")
 
-def command(text, key):
+def command(text, key, label=""):
+    aria = f' aria-label="{escape(label)}"' if label else ""
     return f"""<div class="command"><code id="{key}">{escape(text)}</code>
-<button class="copy" data-target="{key}" hidden>Copy</button></div>"""
+<button class="copy" data-target="{key}"{aria} hidden>Copy</button></div>"""
 
 
 def detail(base, m, commands):
@@ -293,7 +306,7 @@ def write_site(dest, base, models, commands):
     dest.mkdir(parents=True, exist_ok=True)
     for name in ("banner.svg", "logo.svg"):
         shutil.copyfile(ROOT / "assets" / name, dest / name)
-    for name in ("site.css", "site.js", "preview.png", "wind.js", "wind.json", "home.css", "_headers"):
+    for name in ("site.css", "site.js", "preview.png", "bars.svg", "wind.js", "wind.json", "home.css", "_headers"):
         shutil.copyfile(ROOT / "site" / name, dest / name)
     shutil.copytree(ROOT / "site/fonts", dest / "fonts")
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")

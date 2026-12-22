@@ -1,0 +1,34 @@
+{
+  "name": "oxinwp",
+  "version": "0.1.0",
+  "description": "Find, download and sample numerical weather prediction data with the Rust CLI for oxidize-nwp",
+  "keywords": ["cli", "weather", "forecast", "nwp", "meteorology", "noaa", "gfs", "hrrr", "ecmwf", "grib2", "netcdf", "zarr", "rust"],
+  "license": "MIT",
+  "homepage": "https://oxinwp.pages.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ShianMike/oxidize-nwp.git"
+  },
+  "bugs": { "url": "https://github.com/ShianMike/oxidize-nwp/issues" },
+  "publishConfig": { "registry": "https://registry.npmjs.org/", "access": "public" },
+  "files": ["cli.cjs", "LICENSE", "README.md"],
+  "engines": { "node": ">=20" },
+  "bin": { "oxinwp": "cli.cjs" },
+  "artifacts": {
+    "win32-x64": {
+      "suffix": "windows-x86_64.zip",
+      "archive": "1ffc55a1a5ab6eb293104bc8fa49f402abc15da9a9a9a87ef5ec7510a33fb8a8",
+      "binary": "97a8018237596a7201b61c9a24805a11c3e1de3cccddedb20bb8f5b1e1e57a3a"
+    },
+    "linux-x64": {
+      "suffix": "linux-x86_64.tar.gz",
+      "archive": "827ec350b71d0e7cc0314dff6e9c3c5a6db9124ce719d20e9b224cb26a620d19",
+      "binary": "a61c52c50fa56a62030ccd274a1e90b446db8eb3149c4d3e1bed90e3169643e9"
+    },
+    "darwin-arm64": {
+      "suffix": "macos-aarch64.tar.gz",
+      "archive": "97dcb8516ba0ef9f9d5506619be3a635049d9b75950560aad2996c0fbc33cb7c",
+      "binary": "9357821c8d9bbb0e6747d889a5b4bb405b24490baef4a42e8a6d59b857768412"
+    }
+  }
+}

@@ -2,12 +2,19 @@
 
 > A Rust library, the oxinwp CLI and Python bindings for numerical weather prediction data.
 
+## Install and integrate
+
+- Run `npx oxinwp` for help or `npm i -g oxinwp` to install the [CLI from npm](https://www.npmjs.com/package/oxinwp). Both require Node.js 20+ and tar on Windows x64, Linux x64 or Apple silicon. The first invocation downloads and verifies the native executable from GitHub.
+- [CLI releases](https://github.com/ShianMike/oxidize-nwp/releases/latest) include archives for Windows x64, Linux x64 and Apple silicon. Match the OS and CPU, check the archive against that release's SHA256SUMS and extract the executable to a directory on the user's PATH.
+- Check the installation with `oxinwp --version` and `oxinwp --json show gfs`. Both checks work offline once the executable is cached.
+- [Rust projects](https://github.com/ShianMike/oxidize-nwp#rust-library) can use the library. [Python projects](https://github.com/ShianMike/oxidize-nwp/blob/main/docs/workflows.md#python) can use the bindings. Other languages can invoke `oxinwp --json` with an argument array, check the exit status and parse standard output.
+- Keep units and UTC timestamps with the values. Test against a small local fixture so automated tests can run offline.
+
 ## Catalog
 
 - [Search models](@BASE@models/)
 - [Model definitions](@BASE@models.json) is an array of grids with id, name, provider, products, aliases, cycle times, lead ranges, archive flags, options and provider notes. The first product is the default.
 - [Example grid](@BASE@models/gfs/) lists GFS products and dated command examples.
-- [Install the CLI](https://github.com/ShianMike/oxidize-nwp/releases/latest) for your platform. Put the extracted executable on PATH or use its local path.
 
 ## CLI examples
 

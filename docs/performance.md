@@ -424,7 +424,7 @@ On 20 December 2026, seven crops were reopened independently in ecCodes 2.46.3. 
 | RRFS retrospective, Puerto Rico | 462 | 2,018 |
 | RRFS retrospective, Alaska | 171 | 847 |
 
-The [GFS example](../README.md#save-a-regional-grib2-file) used one 863,073-byte payload from a 534,316,976-byte object, plus discovery and inventory requests. The regional file used 1,934 bytes on disk. The same source requested by a direct URL and index produced identical bytes. With highly compressed inputs, [single-precision packing](workflows.md#regional-grib2-output) can increase file size for a large box.
+The [GFS example](recipes.md#save-a-regional-grib2-file) used one 863,073-byte payload from a 534,316,976-byte object, plus discovery and inventory requests. The regional file used 1,934 bytes on disk. The same source requested by a direct URL and index produced identical bytes. With highly compressed inputs, [single-precision packing](workflows.md#regional-grib2-output) can increase file size for a large box.
 
 The [GDAS ensemble example](sources.md#rrfs-retrospective-periods-and-gdas-ensemble-files) read a 2 m temperature from member 80 at the 3-hour lead on 19 December 2026 at 00 UTC. Eight range requests transferred 2,752,512 bytes from the 276,685,730-byte NetCDF file, including metadata. The response placed the grid cell at 14.873126°N, 120.9375°E with a temperature of 305.7381 K. A separate run with a 2,000,000-byte cap stopped at the configured limit.
 
