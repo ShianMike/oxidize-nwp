@@ -21,6 +21,8 @@ pub struct PressureLevel {
     pub pressure_hpa: f64,
     pub height_gpm: Option<f64>,
     pub temperature_c: Option<f64>,
+    /// Direct pressure-level DPT, when supplied by the producer.
+    pub dewpoint_c: Option<f64>,
     pub relative_humidity_percent: Option<f64>,
     pub specific_humidity_g_kg: Option<f64>,
     pub u_ms: Option<f64>,
@@ -34,6 +36,7 @@ impl PressureLevel {
         match variable {
             "HGT" => self.height_gpm = value,
             "TMP" => self.temperature_c = value.map(|k| k - 273.15),
+            "DPT" => self.dewpoint_c = value.map(|k| k - 273.15),
             "RH" => self.relative_humidity_percent = value,
             "SPFH" => self.specific_humidity_g_kg = value.map(|q| q * 1000.),
             "UGRD" => self.u_ms = value,
@@ -51,12 +54,26 @@ pub fn profile(path: impl AsRef<Path>, lat: f64, lon: f64) -> Result<Profile> {
 }
 
 pub(super) fn from_file(file: &grib_reader::GribFile, lat: f64, lon: f64) -> Result<Profile> {
+    from_files(&[file], lat, lon)
+}
+
+/// Join complementary local GRIB streams. Identity and duplicate checks span both files.
+pub fn profile_pair(
+    a: impl AsRef<Path>,
+    b: impl AsRef<Path>,
+    lat: f64,
+    lon: f64,
+) -> Result<Profile> {
+    from_files(&[&open(a.as_ref())?, &open(b.as_ref())?], lat, lon)
+}
+
+pub(super) fn from_files(files: &[&grib_reader::GribFile], lat: f64, lon: f64) -> Result<Profile> {
     coordinates(lat, lon)?;
     let mut identity = None;
     let mut point = None;
     let mut seen = HashSet::new();
     let mut levels: Vec<PressureLevel> = Vec::new();
-    for msg in file.messages() {
+    for msg in files.iter().flat_map(|file| file.messages()) {
         let (process, member, legacy) = if let Some(product) = msg.product_definition() {
             let (base, member) = match &product.template {
                 ProductDefinitionTemplate::AnalysisOrForecast(p) => (p, None),
@@ -100,7 +117,7 @@ pub(super) fn from_file(file: &grib_reader::GribFile, lat: f64, lon: f64) -> Res
         let m = metadata(&msg);
         if !matches!(
             m.variable.as_str(),
-            "HGT" | "TMP" | "RH" | "SPFH" | "UGRD" | "VGRD"
+            "HGT" | "TMP" | "DPT" | "RH" | "SPFH" | "UGRD" | "VGRD"
         ) {
             continue;
         }

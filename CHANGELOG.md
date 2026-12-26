@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Combine complementary half-degree GEFS pressure fields with `grib --profile --gefs-pair`. The Rust reader checks the column identity across both files, shares one transfer limit and reports both sources.
+- Compute pressure-level moisture diagnostics from direct dewpoints when RH and specific humidity are unavailable.
+- Expose the final NAM run in the catalog and reject initialization times after 06Z on 3 November 2026.
+
 ## [v0.1.0](https://github.com/ShianMike/oxidize-nwp/releases/tag/v0.1.0) — 2026-12-22
 
 First public release of the `oxidize-nwp` Rust library, `oxinwp` CLI and Python bindings.

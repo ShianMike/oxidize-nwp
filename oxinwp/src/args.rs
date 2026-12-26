@@ -530,7 +530,7 @@ pub enum RemoteCommand {
         #[arg(
             short = 's',
             long = "match",
-            required_unless_present = "message",
+            required_unless_present_any = ["message", "gefs_pair"],
             conflicts_with = "message"
         )]
         pattern: Option<String>,
@@ -566,6 +566,9 @@ pub enum RemoteCommand {
         /// Assemble one instantaneous pressure column
         #[arg(long,requires_all=["lat","lon"])]
         profile: bool,
+        /// Join GEFS half-degree A and B fields for one member under a shared byte limit
+        #[arg(long, requires = "profile", conflicts_with_all = ["pattern", "message"])]
+        gefs_pair: bool,
         #[command(flatten)]
         analysis: Analysis,
         /// Cap selected GRIB bytes including skipped headers. Maximum 128 MiB

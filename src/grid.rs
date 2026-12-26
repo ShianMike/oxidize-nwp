@@ -28,7 +28,7 @@ mod sparse;
 pub use remote::{Remote, Selection, Transfer};
 pub use sparse::{NdfdQuery, NdfdReport, SparseReport};
 mod window;
-pub use profile::{PressureLevel, Profile, profile};
+pub use profile::{PressureLevel, Profile, profile, profile_pair};
 pub use window::{Bounds, Cell, visit_cells};
 
 #[derive(Debug, Serialize)]

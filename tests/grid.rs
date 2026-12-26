@@ -72,6 +72,64 @@ fn file(messages: &[Vec<u8>]) -> NamedTempFile {
 }
 
 #[test]
+fn pressure_dewpoint_supplies_diagnostics_without_using_two_metre_dewpoint() {
+    let mut surface = message(0, 6, 2, 6, 290., None);
+    surface[131] = 103; // Section 4, octet 23. Height above ground in metres.
+    let input = file(&[
+        message(0, 0, 85000, 6, 283., None),
+        message(0, 6, 85000, 6, 275.95575, None),
+        message(0, 0, 70000, 6, 270., None),
+        surface,
+    ]);
+    let profile = grid::profile(input.path(), 1., 0.).unwrap();
+    assert_eq!(profile.levels.len(), 2);
+    let level = &profile.levels[0];
+    assert_eq!(level.pressure_hpa, 850.);
+    assert!((level.dewpoint_c.unwrap() - 2.80575).abs() < 0.0001);
+    let d = level.diagnostics();
+    assert!((d.dewpoint_c.unwrap() - 2.80575).abs() < 0.0001);
+    assert!(d.equivalent_potential_temperature_k.is_some());
+    assert!(profile.levels[1].diagnostics().dewpoint_c.is_none());
+}
+
+#[test]
+fn complementary_gefs_fields_keep_a_single_member_and_cycle() {
+    let a = file(&[
+        message(0, 0, 50000, 6, 255., Some(7)),
+        message(2, 2, 40000, 6, 15.63, Some(7)),
+        message(2, 3, 40000, 6, 16.96, Some(7)),
+        message(3, 5, 30000, 6, 9332., Some(7)),
+    ]);
+    let b = file(&[
+        message(3, 5, 40000, 6, 7312., Some(7)),
+        message(0, 0, 40000, 6, 247., Some(7)),
+        message(0, 0, 30000, 6, 233., Some(7)),
+    ]);
+    let profile = grid::profile_pair(a.path(), b.path(), 1., 0.).unwrap();
+    assert_eq!(profile.perturbation_number, Some(7));
+    assert_eq!(profile.levels.len(), 3);
+    assert_eq!(profile.levels[0].pressure_hpa, 500.);
+    let low = &profile.levels[1];
+    assert_eq!(low.pressure_hpa, 400.);
+    assert_eq!(low.height_gpm, Some(7312.));
+    assert!(low.wind_speed_ms.is_some());
+    assert!((low.temperature_c.unwrap() + 26.15).abs() < 0.001);
+    assert!(low.diagnostics().dewpoint_c.is_none());
+    assert_eq!(profile.levels[2].pressure_hpa, 300.);
+    assert_eq!(profile.levels[2].height_gpm, Some(9332.));
+    assert!(profile.levels[2].temperature_c.is_some());
+    assert!(grid::profile_pair(a.path(), a.path(), 1., 0.).is_err());
+    let mut shifted = message(0, 0, 40000, 6, 247., Some(7));
+    shifted[83..87].copy_from_slice(&2_000_000u32.to_be_bytes()); // First latitude.
+    let other = file(&[shifted]);
+    assert!(grid::profile_pair(a.path(), other.path(), 1., 0.).is_err());
+    for (lead, member) in [(6, 8), (9, 7)] {
+        let other = file(&[message(0, 0, 40000, lead, 247., Some(member))]);
+        assert!(grid::profile_pair(a.path(), other.path(), 1., 0.).is_err());
+    }
+}
+
+#[test]
 fn geographic_boxes_select_a_shared_model_region() {
     let run = "2024-05-20T00:00:00Z".parse().unwrap();
     let query = oxidize_nwp::Query::new("rrfs-retro", run, 0);
