@@ -52,6 +52,14 @@ python python/test_bindings.py
 
 Live checks are opt-in. For a provider change, choose a recent published date and limit the check to the affected model. See the [coverage checks](docs/performance.md#live-coverage-checks). If you could not run a relevant check, describe the gap in the PR.
 
+## npm launcher
+
+The [launcher](npm/README.md) downloads a native release and verifies the archive and executable against the digests in [npm/package.json](npm/package.json). Keep the package version in sync with the Cargo workspace.
+
+From `npm/`, run `node --check cli.cjs`, `node check.cjs` and `npm pack --dry-run --offline --ignore-scripts`. The package contains the launcher, manifest, README and license.
+
+For a release, verify each archive against the release's `SHA256SUMS` and compute the SHA-256 digest of the extracted `oxinwp` or `oxinwp.exe`. Update both digests for each target. Run `npm pack`, inspect the archive and test it in a clean npm prefix. After publication, check `npm view oxinwp@latest version dist.integrity` and try both `npm i -g oxinwp` and `npx oxinwp` in a clean environment.
+
 ## AI assistance and disclosure
 
 You may use generative AI. **Every PR must include an AI disclosure**, even if no AI was used. This covers planning, code completion, debugging, tests, documentation, translations and drafting the PR itself.
