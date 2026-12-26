@@ -750,7 +750,11 @@ fn extract_at(
         missing: data.len() - count,
         min: (count > 0).then_some(min),
         max: (count > 0).then_some(max),
-        mean: (count > 0).then(|| sum / count as f64),
+        mean: if count == 0 {
+            None
+        } else {
+            Some(sum / count as f64)
+        },
         values,
     })
 }
