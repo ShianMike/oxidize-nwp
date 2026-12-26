@@ -142,7 +142,7 @@ From a checkout, run `cargo install --path oxinwp --locked` or `cargo build --re
 
 ## Development
 
-See the [website build guide](site/README.md) to preview the landing page and searchable catalog locally.
+The [npm launcher](npm/README.md) runs the same native CLI as the standalone archives. See the [contribution guide](CONTRIBUTING.md#npm-launcher) for package checks.
 
 ```sh
 cargo fmt --all -- --check

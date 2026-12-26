@@ -1,4 +1,6 @@
 /target/
+/site/
+/npm/*.tgz
 /python/.venv/
 __pycache__/
 *.pyd
