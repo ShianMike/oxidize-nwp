@@ -90,6 +90,14 @@ oxinwp grib fmi-harmonie -f 6 --message 1 --lat 60.17 --lon 24.94 --max-bytes 12
 oxinwp grib aladin -p pressure -l 850 --message 1 --lat 50.08 --lon 14.43 --profile
 ```
 
+GEFS splits its half-degree pressure fields between two files. For example, at 400 hPa the A file can carry winds while B supplies temperature and height. Select one control or perturbed member to read both under one byte limit.
+
+```sh
+oxinwp grib gefs -r 2026122200 -f 6 --member c00 --profile --gefs-pair --lat 35.18 --lon -97.44 --diagnostics --json
+```
+
+The JSON `transfer` array holds both receipts in A, B order. In Rust use `Client::gefs_profile` for a remote column or `grid::profile_pair` for two local subsets. The reader rejects duplicate fields, mixed grids, runs, valid times or members. Single-file selections still use `--match` or `--message`.
+
 Omit the coordinates to list field metadata. `--message` counts physical GRIB messages from one. It reads the 16-byte header of each skipped message in raw files. For bzip2 objects it inflates a prefix in memory. The [remote reader](sources.md#grib) checks requested byte ranges, file identity and message boundaries. The default GRIB payload limit is 64 MiB. For repeated work on the same fields, save a verified subset with `fetch`.
 
 For one GRIB2 field, `--sparse` reads selected cells in simple and complex packing. Spatially differenced fields need the packed values up to the last requested site. JPEG 2000 reads the selected field’s compressed stream and decodes the rectangle around the requested cells. The example for Japan returned a temperature near Tokyo using [710 data bytes](performance.md#sparse-grib2-reads). It stops on unsupported packing. Use `--message` and `--subfield` for a multi-field message, or `-s` for one unambiguous inventory entry. Multiple small HTTP requests can cost more time on a high-latency connection.

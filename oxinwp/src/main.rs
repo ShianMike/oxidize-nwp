@@ -1994,9 +1994,29 @@ async fn run(cli: Cli) -> Result<()> {
             lon,
             points,
             profile,
+            gefs_pair,
             analysis,
             max_bytes,
         }) => {
+            if gefs_pair {
+                let client = http()?;
+                let q = t.resolve(&client, true).await?;
+                let (p, transfers) = client
+                    .gefs_profile(
+                        &q,
+                        t.source.as_deref(),
+                        lat.context("missing --lat")?,
+                        lon.context("missing --lon")?,
+                        max_bytes,
+                    )
+                    .await?;
+                if !json {
+                    for transfer in &transfers {
+                        line!("{}    {} GRIB bytes", transfer.url, transfer.bytes);
+                    }
+                }
+                return print_profile(p, analysis, json, Some(json!(transfers)), None);
+            }
             ensure!(
                 profile || !analysis.requested(),
                 "supply --profile for vertical analysis"

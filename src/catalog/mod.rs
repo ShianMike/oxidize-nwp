@@ -71,6 +71,9 @@ pub struct Model {
     pub options: List,
     pub notes: &'static str,
     pub archive: bool,
+    /// Last published initialization, inclusive. Forecasts may verify later.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_run: Option<DateTime<Utc>>,
     #[serde(skip)]
     resolver: fn(&Query) -> Result<Vec<Source>>,
 }
@@ -100,6 +103,7 @@ impl Model {
             options: &[],
             notes: "",
             archive: false,
+            last_run: None,
         }
     }
     fn aliases(mut self, aliases: List) -> Self {
@@ -131,6 +135,10 @@ impl Model {
         self.archive = true;
         self
     }
+    fn archived_through(mut self, last: DateTime<Utc>) -> Self {
+        self.last_run = Some(last);
+        self.archived()
+    }
 
     pub fn has_cycle(&self, hour: u32) -> bool {
         hour < 24 && (self.cycles.is_empty() || self.cycles.contains(&hour))
@@ -138,7 +146,8 @@ impl Model {
 
     /// Nominal product schedule, independent of archive gaps and forecast lead.
     pub fn scheduled(&self, product: &str, run: DateTime<Utc>) -> bool {
-        if !self.has_cycle(run.hour())
+        if self.last_run.is_some_and(|last| run > last)
+            || !self.has_cycle(run.hour())
             || !run.minute().is_multiple_of(self.cycle_minutes)
             || run.second() != 0
             || run.nanosecond() != 0
@@ -582,6 +591,14 @@ impl Query {
     /// Validate inputs and normalize aliases and the default product.
     pub fn normalized(&self) -> Result<Self> {
         let m = model(&self.model)?;
+        if let Some(last) = m.last_run {
+            ensure!(
+                self.run <= last,
+                "{} is archived. Its final run was {}.",
+                m.id,
+                last.format("%Y-%m-%d %HZ")
+            );
+        }
         ensure!(
             m.scheduled(&self.product, self.run),
             "invalid {} run {}, check UTC cycles",
@@ -695,6 +712,7 @@ mod tests {
                     q.run = run.with_hour(12).unwrap();
                 }
                 if let Some(t) = match (m.id, *product) {
+                    ("nam", _) => Some("2026-11-03T06:00:00Z"),
                     ("snow4", "gdn" | "gwn") => Some("2026-12-18T12:00:00Z"),
                     ("cansips" | "mmsf", _) => Some("2026-12-01T00:00:00Z"),
                     (

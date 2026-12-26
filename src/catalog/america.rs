@@ -94,7 +94,7 @@ pub(super) fn models() -> Vec<Model> {
         )
         .lead(840, 3)
         .options(&["member"])
-        .note("Use 0 (control), 1..30, avg or spr. Long leads depend on cycle and product."),
+        .note("Use 0 (control), 1..30, avg or spr. Long leads depend on cycle and product. Half-degree pressure fields are split between atmos.5 and atmos.5b. Use grib --profile --gefs-pair for a single member across both files."),
         us("gefs-wave", "GEFS Wave", &["global.0p25"])
             .aliases(&["gefs_wave", "gefswave"])
             .lead(384, 3)
@@ -184,8 +184,8 @@ pub(super) fn models() -> Vec<Model> {
             ],
         )
         .lead(84, 1)
-        .archived()
-        .note("AWS archive, e.g. 2025010100. Fire weather to 36 h, other nests to 60 h. Lead spacing depends on product."),
+        .archived_through("2026-11-03T06:00:00Z".parse().unwrap())
+        .note("AWS archive through the 2026-11-03 06Z run (NOAA SCN 26-47). Fire weather to 36 h, other nests to 60 h. Lead spacing depends on product."),
         us(
             "hiresw",
             "High Resolution Window Guam",

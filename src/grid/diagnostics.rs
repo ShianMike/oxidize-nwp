@@ -32,6 +32,7 @@ const EPSILON: f64 = 0.622;
 impl PressureLevel {
     /// Bolton (1980), liquid water approximation. Prefer specific humidity
     /// to RH to avoid relying on the provider's ice saturation convention.
+    /// Fall back to isobaric dewpoint when neither supplies vapour pressure.
     pub fn diagnostics(&self) -> Diagnostics {
         let mut out = Diagnostics::default();
         let p = self.pressure_hpa;
@@ -47,10 +48,8 @@ impl PressureLevel {
             .specific_humidity_g_kg
             .filter(|v| (0.0..1000.).contains(v))
             .map(|v| v / 1000.);
-        let saturation = tk.map(|k| {
-            let t = k - 273.15;
-            6.112 * (17.67 * t / (t + 243.5)).exp()
-        });
+        let saturation_at = |t: f64| 6.112 * (17.67 * t / (t + 243.5)).exp();
+        let saturation = tk.map(|k| saturation_at(k - 273.15));
         let vapor = q
             .map(|q| p * q / (EPSILON + (1. - EPSILON) * q))
             .or_else(|| {
@@ -58,6 +57,11 @@ impl PressureLevel {
                     .relative_humidity_percent
                     .filter(|x| (0.0..=200.).contains(x))?;
                 Some(saturation? * (rh / 100.))
+            })
+            .or_else(|| {
+                self.dewpoint_c
+                    .filter(|td| (-150.0..=100.).contains(td))
+                    .map(saturation_at)
             });
         let Some(e) = vapor.filter(|v| (0.0..p).contains(v)) else {
             return out;
@@ -192,6 +196,7 @@ fn between(a: &PressureLevel, b: &PressureLevel, pressure_hpa: f64, f: f64) -> P
         pressure_hpa,
         height_gpm: mix(a.height_gpm, b.height_gpm),
         temperature_c: mix(a.temperature_c, b.temperature_c),
+        dewpoint_c: mix(a.dewpoint_c, b.dewpoint_c),
         relative_humidity_percent: mix(a.relative_humidity_percent, b.relative_humidity_percent),
         specific_humidity_g_kg: mix(a.specific_humidity_g_kg, b.specific_humidity_g_kg),
         u_ms,
@@ -213,6 +218,7 @@ mod tests {
         let d = l.diagnostics();
         assert!(d.dewpoint_c.is_none() && d.equivalent_potential_temperature_k.is_none());
         assert!((d.potential_temperature_k.unwrap() - 307.0831).abs() < 0.001);
+        l.dewpoint_c = Some(5.);
         l.relative_humidity_percent = Some(50.);
         let d = l.diagnostics();
         // MetPy reference with a different saturation vapour pressure fit.

@@ -28,7 +28,7 @@ mod sparse;
 pub use remote::{Remote, Selection, Transfer};
 pub use sparse::{NdfdQuery, NdfdReport, SparseReport};
 mod window;
-pub use profile::{PressureLevel, Profile, profile};
+pub use profile::{PressureLevel, Profile, profile, profile_pair};
 pub use window::{Bounds, Cell, visit_cells};
 
 #[derive(Debug, Serialize)]
@@ -224,7 +224,11 @@ pub fn stats(path: impl AsRef<Path>) -> Result<Vec<Statistics>> {
                 missing: data.len() - count,
                 min: (count > 0).then_some(min),
                 max: (count > 0).then_some(max),
-                mean: (count > 0).then(|| sum / count as f64),
+                mean: if count == 0 {
+                    None
+                } else {
+                    Some(sum / count as f64)
+                },
             })
         })
         .collect()

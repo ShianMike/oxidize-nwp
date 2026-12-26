@@ -5,6 +5,35 @@ fn query(model: &str, hour: u16) -> Query {
 }
 
 #[test]
+fn nam_cutoff_applies_to_initialization_only() {
+    let nam = oxidize_nwp::model("nam").unwrap();
+    let last = "2026-11-03T06:00:00Z".parse().unwrap();
+    let retired = "2026-11-03T12:00:00Z".parse().unwrap();
+    assert_eq!(nam.last_run, Some(last));
+    for (product, key) in [
+        ("awphys", "awphys12"),
+        ("conusnest.hires", "conusnest.hiresf12"),
+    ] {
+        let sources = Query::new("nam", last, 12)
+            .product(product)
+            .resolve()
+            .unwrap();
+        assert!(
+            sources[0]
+                .url
+                .ends_with(&format!("nam.20261103/nam.t06z.{key}.tm00.grib2"))
+        );
+        assert!(!nam.scheduled(product, retired));
+        let error = Query::new("nam", retired, 0)
+            .product(product)
+            .resolve()
+            .unwrap_err();
+        assert!(error.to_string().contains("2026-11-03 06Z"));
+    }
+    assert!(Query::new("hiresw", retired, 0).resolve().is_ok());
+}
+
+#[test]
 fn gdex_uses_archived_cycles_and_actual_forecast_spacing() {
     let at = |id: &str, t: &str, h| Query::new(id, t.parse().unwrap(), h);
     for (t, edition) in [("2007-12-06T06:00:00Z", 1), ("2007-12-06T12:00:00Z", 2)] {

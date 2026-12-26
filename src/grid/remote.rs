@@ -98,6 +98,40 @@ fn check(data: &[u8]) -> Result<()> {
 }
 
 impl Client {
+    /// Read a half-degree GEFS pressure column from the complementary A and B
+    /// products. Both transfers, including failed mirror reservations, share one cap.
+    pub async fn gefs_profile(
+        &self,
+        query: &crate::Query,
+        mirror: Option<&str>,
+        lat: f64,
+        lon: f64,
+        max_bytes: u64,
+    ) -> Result<(Profile, [Transfer; 2])> {
+        crate::location::coordinates(lat, lon)?;
+        let q = query.normalized()?;
+        ensure!(
+            q.model == "gefs"
+                && matches!(q.product.as_str(), "atmos.5" | "atmos.5b")
+                && !matches!(q.member.as_str(), "mean" | "avg" | "spread" | "spr"),
+            "GEFS paired profiles require a single half-degree member"
+        );
+        let sources = |product: &str| -> Result<Vec<Source>> {
+            let mut sources = q.clone().product(product).resolve()?;
+            if let Some(name) = mirror {
+                sources.retain(|s| s.name == name);
+                ensure!(!sources.is_empty(), "no such GEFS mirror: {name}");
+            }
+            Ok(sources)
+        };
+        let fields = Selection::Fields(r":(HGT|TMP|RH|SPFH|UGRD|VGRD):[0-9]+ mb:");
+        let a = self.grib(&sources("atmos.5")?, fields, max_bytes).await?;
+        let remaining = max_bytes - a.transfer.prior_reserved_bytes - a.transfer.bytes;
+        let b = self.grib(&sources("atmos.5b")?, fields, remaining).await?;
+        let column = profile::from_files(&[&a.file, &b.file], lat, lon)?;
+        Ok((column, [a.transfer, b.transfer]))
+    }
+
     /// Retrieve a GRIB subset without touching disk. The shared payload budget
     /// across mirrors is at most 128 MiB. A failed request retains its reservation.
     /// A multi-request read requires matching object size and ETag or Last-Modified.
