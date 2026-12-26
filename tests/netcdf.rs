@@ -429,7 +429,7 @@ async fn sparse_planes_fetch_only_selected_cells_and_preserve_unpacking() {
     selection.values = true;
     let limit = PAGE as u64 + 6;
     for records in [false, true] {
-        let (src, task) = remote_data(&["v1", "v1", "v1", "v1"], planes(records));
+        let (src, task) = remote_batches(vec![(1, "v1"), (3, "v1")], planes(records));
         let report = client.netcdf(&src, Some(&selection), limit).await.unwrap();
         task.join().unwrap();
         let transfer = report.transfer.unwrap();
@@ -443,12 +443,16 @@ async fn sparse_planes_fetch_only_selected_cells_and_preserve_unpacking() {
             );
         }
     }
-    for (tags, cap, msg) in [
-        (&["v1"][..], limit - 1, "exceeds"),
-        (&[""][..], limit, "ETag"),
-        (&["v1", "v2"][..], limit, "changed"),
+    for (batches, cap, msg) in [
+        (vec![(1, "v1")], limit - 1, "exceeds"),
+        (vec![(1, "")], limit, "ETag"),
+        (
+            vec![(1, "v1"), (3, "v2")],
+            limit,
+            "remote NetCDF object changed during read",
+        ),
     ] {
-        let (src, task) = remote_data(tags, planes(false));
+        let (src, task) = remote_batches(batches, planes(false));
         let err = client
             .netcdf(&src, Some(&selection), cap)
             .await
@@ -458,10 +462,18 @@ async fn sparse_planes_fetch_only_selected_cells_and_preserve_unpacking() {
     }
 }
 
-fn remote(tags: &'static [&'static str]) -> (Source, thread::JoinHandle<()>) {
+fn remote(tags: &[&'static str]) -> (Source, thread::JoinHandle<()>) {
     remote_data(tags, fixture())
 }
-fn remote_data(tags: &'static [&'static str], data: Vec<u8>) -> (Source, thread::JoinHandle<()>) {
+
+fn remote_data(tags: &[&'static str], data: Vec<u8>) -> (Source, thread::JoinHandle<()>) {
+    remote_batches(tags.iter().map(|&tag| (1, tag)).collect(), data)
+}
+
+fn remote_batches(
+    batches: Vec<(usize, &'static str)>,
+    data: Vec<u8>,
+) -> (Source, thread::JoinHandle<()>) {
     let server = Server::http("127.0.0.1:0").unwrap();
     let src = Source::new(
         "local",
@@ -469,15 +481,11 @@ fn remote_data(tags: &'static [&'static str], data: Vec<u8>) -> (Source, thread:
     )
     .format(Format::Netcdf);
     let handle = thread::spawn(move || {
-        for &tag in tags {
-            let req = server
-                .recv_timeout(Duration::from_secs(4))
-                .unwrap()
-                .unwrap();
+        let respond = |req: tiny_http::Request, tag: &str| {
             if tag == "generated" {
                 assert!(!req.headers().iter().any(|h| h.field.equiv("Range")));
                 let _ = req.respond(Response::from_data(data.clone()));
-                continue;
+                return;
             }
             let header = req
                 .headers()
@@ -507,6 +515,20 @@ fn remote_data(tags: &'static [&'static str], data: Vec<u8>) -> (Source, thread:
                 response = response.with_header(Header::from_bytes("ETag", tag).unwrap());
             }
             let _ = req.respond(response);
+        };
+        for (count, tag) in batches {
+            // Accept the whole batch before a changed ETag can cancel sibling reads.
+            let mut requests = Vec::with_capacity(count);
+            for _ in 0..count {
+                let req = server
+                    .recv_timeout(Duration::from_secs(4))
+                    .unwrap()
+                    .expect("timed out waiting for the NetCDF request batch");
+                requests.push(req);
+            }
+            for req in requests {
+                respond(req, tag);
+            }
         }
     });
     (src, handle)
